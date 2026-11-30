@@ -478,15 +478,15 @@
       },
       {
         "weight": 147.0,
-        "food_name": "Pork, fresh, shoulder, whole, separable lean and fat, cooked, roasted",
+        "food_name": "Pork, belly",
         "nutrient_per_100g": {
-          "calories": 292.0,
-          "protein": 23.3,
+          "calories": 404.0,
+          "protein": 26.6,
           "carb": 0.0,
-          "fat": 21.4
+          "fat": 32.2
         },
-        "source": "usda_sr_legacy",
-        "source_id": "167844"
+        "source": "usda_fndds",
+        "source_id": "2705901"
       },
       {
         "weight": 5,
@@ -585,7 +585,7 @@
         "source_id": "171583"
       }
     ],
-    "label_notes": "Dish weights from the IFPRI atlas (cooked, weighed). Stir-fried: weight - 6 g + 6 g oil; kho: weight - 5 g + 5 g sugar; soups split broth 60% / vegetables 30% / meat 10% unless stated. Thịt lợn ba chỉ kho tàu 152 g: pork medium fat cooked + sugar 5 g (kho); Miến xào thập cẩm 216 g: miến dry = cooked share / 3.5; pork 15%, cabbage 35%, oil 6 g",
+    "label_notes": "Dish weights from the IFPRI atlas (cooked, weighed). Stir-fried: weight - 6 g + 6 g oil; kho: weight - 5 g + 5 g sugar; soups split broth 60% / vegetables 30% / meat 10% unless stated. Thịt lợn ba chỉ kho tàu 152 g: pork belly cooked (FNDDS 2705901; fixed 2026-11-30, was SR 167844 pork shoulder: atlas EN 'Pork medium fat' vs VN 'ba chỉ') + sugar 5 g (kho); Miến xào thập cẩm 216 g: miến dry = cooked share / 3.5; pork 15%, cabbage 35%, oil 6 g",
     "labeled_by": "claude",
     "labeled_at": "2026-11-26"
   },
@@ -2657,15 +2657,15 @@
       },
       {
         "weight": 91.8,
-        "food_name": "Pork, fresh, ground, cooked",
+        "food_name": "Pork, ground, 96% lean / 4% fat, cooked, crumbles",
         "nutrient_per_100g": {
-          "calories": 297.0,
-          "protein": 25.7,
+          "calories": 187.0,
+          "protein": 30.6,
           "carb": 0.0,
-          "fat": 20.8
+          "fat": 7.15
         },
         "source": "usda_sr_legacy",
-        "source_id": "167903"
+        "source_id": "169193"
       },
       {
         "weight": 16.2,
@@ -2705,15 +2705,15 @@
       },
       {
         "weight": 52.2,
-        "food_name": "Pork, fresh, ground, cooked",
+        "food_name": "Pork, ground, 96% lean / 4% fat, cooked, crumbles",
         "nutrient_per_100g": {
-          "calories": 297.0,
-          "protein": 25.7,
+          "calories": 187.0,
+          "protein": 30.6,
           "carb": 0.0,
-          "fat": 20.8
+          "fat": 7.15
         },
         "source": "usda_sr_legacy",
-        "source_id": "167903"
+        "source_id": "169193"
       },
       {
         "weight": 78.3,
@@ -2752,7 +2752,7 @@
         "source_id": "171583"
       }
     ],
-    "label_notes": "Dish weights from the IFPRI atlas (cooked, weighed). Stir-fried: weight - 6 g + 6 g oil; kho: weight - 5 g + 5 g sugar; soups split broth 60% / vegetables 30% / meat 10% unless stated. Chả lá lốt 114 g: ground pork 85% / lolot leaf 15% + oil; Đậu phụ nhồi thịt sốt cà chua 261 g: fried tofu 50% / pork 20% / tomato 30%",
+    "label_notes": "Dish weights from the IFPRI atlas (cooked, weighed). Stir-fried: weight - 6 g + 6 g oil; kho: weight - 5 g + 5 g sugar; soups split broth 60% / vegetables 30% / meat 10% unless stated. Chả lá lốt 114 g: ground pork 85% / lolot leaf 15% + oil; Đậu phụ nhồi thịt sốt cà chua 261 g: fried tofu 50% / pork 20% / tomato 30%; fixed 2026-11-30: both pork items SR 167903 (ground, regular) -> SR 169193 (96% lean), atlas says lean pork",
     "labeled_by": "claude",
     "labeled_at": "2026-11-26"
   },
