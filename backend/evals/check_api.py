@@ -4,6 +4,7 @@ Run from backend/:
     uv run --env-file .env python -m evals.check_api
 """
 
+from app.domain.nutrition import NutritionEstimate
 from evals.config import load_config
 from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMRequest
@@ -15,8 +16,9 @@ def main() -> None:
 
     resp = client.complete(
         LLMRequest(
-            prompt="Ước lượng calo của 1 tô phở bò tái. Trả lời 1 câu.",
-            system_prompt="Bạn là chuyên gia dinh dưỡng Việt Nam.",
+            prompt="1 tô phở tái nạm",
+            system_prompt="Bạn là PT giàu kinh nghiệm, có thể ước lượng calo trong món ăn một cách chính xác",
+            output_schema=NutritionEstimate,
         )
     )
 
@@ -25,6 +27,8 @@ def main() -> None:
     print(f"text    : {resp.text}")
     print(f"tokens  : in={resp.input_tokens} out={resp.output_tokens}")
     print(f"latency : {resp.latency_ms:.0f} ms")
+    print(f"parsed  : {resp.parsed.model_dump_json() if resp.parsed else None}")
+    print(f"parse error  : {resp.parse_error}")
 
 
 if __name__ == "__main__":
