@@ -14,6 +14,8 @@ from evals.config import RunConfig
 from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMRequest
 
+from app.domain.nutrition import NutritionEstimate
+
 CONFIG = RunConfig(model="claude-test", effort="low", max_tokens=100)
 
 
@@ -212,3 +214,39 @@ def test_non_api_errors_still_raise():
 
     with pytest.raises(ValueError):
         client.complete(LLMRequest(prompt="hi"))
+
+
+# --- Test Structured output ---------------------------------
+def test_structured_output_valid_json_is_parsed():
+    # Claude returns text, so the fake response is a JSON *string*, not a dict.
+    valid_json = (
+        '{"is_food": false, "needs_clarification": false,'
+        ' "confidence": 0.9, "items": []}'
+    )
+
+    client, fake = make_client(make_message([text_block(valid_json)]))
+
+    resp = client.complete(
+        LLMRequest(prompt="cái bàn", output_schema=NutritionEstimate)
+    )
+
+    assert isinstance(resp.parsed, NutritionEstimate)
+    assert resp.parse_error is None
+
+    output_config = fake.calls[0]["output_config"]
+    assert output_config["effort"] == "low"
+    assert output_config["format"]["type"] == "json_schema"
+
+
+def test_structured_output_invalid_json_keeps_text():
+    invalid_json = '{"is_food": true}'
+    client, fake = make_client(make_message([text_block(invalid_json)]))
+
+    resp = client.complete(
+        LLMRequest(prompt="bún đậu", output_schema=NutritionEstimate)
+    )
+
+    assert resp.parsed is None
+    assert resp.parse_error is not None
+    assert resp.text == invalid_json
+    assert resp.error is None
