@@ -47,8 +47,9 @@ dataset_hash, split, max_samples, git_sha)[:8]`.
   one hash per sample, so it cannot serve as a version.
 - Editing `v1.txt` without renaming it is not blocked: the run id changes anyway,
   so old results can never be reused by mistake.
-- Rule: **version identifies, logs debug.** The rendered prompt is stored per
-  sample (§5) and in the trace, not in the version.
+- Rule: **version identifies, logs debug.** The rendered prompt is not part of
+  the version. It is also not stored per sample (§5): it can be rebuilt from the
+  template and the sample input. The trace keeps it for debugging.
 
 ## 3. Output format
 
@@ -107,7 +108,6 @@ model. Failed samples get a line too.
 | Identity | `sample_id` (the dataset `id`: `t012`, `i034`)                                                                                           |
 | Layer 1  | `status_l1` (ok / api_error / timeout / refusal / max_tokens), `error_detail`, `attempts`, `input_tokens`, `output_tokens`, `latency_ms` |
 | Layer 2  | `text`, `parsed` (object or null), `status_l2` (ok / validation_error), `first_attempt_ok`                                               |
-| Prompt   | rendered prompt for text; for images only the text part + image path                                                                     |
 | Link     | `trace_id` (null until Langfuse, W1 Thu)                                                                                                 |
 
 Deliberately **not** stored:
@@ -117,6 +117,8 @@ Deliberately **not** stored:
 - Cost in USD: computed from tokens at `score` time, so a price change never
   requires a re-run.
 - model / prompt_hash / dataset_hash: already in `runs/<run_id>/config.yaml`.
+- Rendered prompt: rebuilt from the template (`prompt_path`) + the sample
+  `input`, both already pinned by the run id. Decided 2/12.
 - Image base64: large and must never reach git (`runs/` is gitignored).
 
 Why this file exists: it separates the expensive step (calling the model) from
