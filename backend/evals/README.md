@@ -55,11 +55,11 @@ dataset_hash, split, max_samples, git_sha)[:8]`.
 **Decision:** structured outputs (`output_config.format`), schema defined as a
 Pydantic class.
 
-| Option | Verdict |
-| --- | --- |
-| Prompt + parse JSON ourselves | Rejected: the first real call (30/11) returned markdown and a range ("400–500 kcal") |
-| Forced tool use (`tool_choice`) | Not possible: returns 400 on Opus 5.5 |
-| Structured outputs | **Chosen**: the API constrains the output to the schema |
+| Option                          | Verdict                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| Prompt + parse JSON ourselves   | Rejected: the first real call (30/11) returned markdown and a range ("400–500 kcal") |
+| Forced tool use (`tool_choice`) | Not possible: returns 400 on Opus 5.5                                                |
+| Structured outputs              | **Chosen**: the API constrains the output to the schema                              |
 
 - `LLMRequest` carries the Pydantic class (provider-neutral). Only
   `AnthropicClient` translates it into `output_config.format`, so nothing
@@ -73,10 +73,10 @@ Pydantic class.
 
 Two layers of "parsing":
 
-| Layer | Turns | Into | Can fail with |
-| --- | --- | --- | --- |
-| 1 · API call | SDK `Message` | `LLMResponse` | api_error, timeout, refusal, max_tokens |
-| 2 · Content | `text` | `NutritionEstimate` | validation_error |
+| Layer        | Turns         | Into                | Can fail with                           |
+| ------------ | ------------- | ------------------- | --------------------------------------- |
+| 1 · API call | SDK `Message` | `LLMResponse`       | api_error, timeout, refusal, max_tokens |
+| 2 · Content  | `text`        | `NutritionEstimate` | validation_error                        |
 
 Layer 1 succeeding does not mean layer 2 succeeds.
 
@@ -102,13 +102,13 @@ metrics' job) and a valid request for clarification.
 One line per sample. Store exactly what can only be obtained by calling the
 model. Failed samples get a line too.
 
-| Group | Fields |
-| --- | --- |
-| Identity | `sample_id` (the dataset `id`: `t012`, `i034`) |
-| Layer 1 | `status_l1` (ok / api_error / timeout / refusal / max_tokens), `error_detail`, `attempts`, `input_tokens`, `output_tokens`, `latency_ms` |
-| Layer 2 | `text`, `parsed` (object or null), `status_l2` (ok / validation_error), `first_attempt_ok` |
-| Prompt | rendered prompt for text; for images only the text part + image path |
-| Link | `trace_id` (null until Langfuse, W1 Thu) |
+| Group    | Fields                                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity | `sample_id` (the dataset `id`: `t012`, `i034`)                                                                                           |
+| Layer 1  | `status_l1` (ok / api_error / timeout / refusal / max_tokens), `error_detail`, `attempts`, `input_tokens`, `output_tokens`, `latency_ms` |
+| Layer 2  | `text`, `parsed` (object or null), `status_l2` (ok / validation_error), `first_attempt_ok`                                               |
+| Prompt   | rendered prompt for text; for images only the text part + image path                                                                     |
+| Link     | `trace_id` (null until Langfuse, W1 Thu)                                                                                                 |
 
 Deliberately **not** stored:
 
