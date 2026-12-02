@@ -42,7 +42,7 @@ PhysiqOS estimates the calories and macros of a meal from a **photo**, a **text 
 
 ### 3.2 Output
 
-One JSON object per meal:
+One JSON object per meal. The schema in code is `NutritionEstimate` (`backend/app/domain/nutrition.py`); calories in kcal, macros in grams:
 
 ```json
 {
@@ -54,15 +54,12 @@ One JSON object per meal:
     {
       "name": "chicken breast, boiled, skinless",
       "name_vi": "ức gà luộc, không da",
-      "grams": 250,
-      "kcal": 413,
-      "protein_g": 77.5,
-      "carbs_g": 0.0,
-      "fat_g": 8.9,
+      "weight": 250,
+      "nutrients": { "calories": 413, "protein": 77.5, "carb": 0.0, "fat": 8.9 },
       "confidence": 0.9
     }
   ],
-  "total": { "kcal": 413, "protein_g": 77.5, "carbs_g": 0.0, "fat_g": 8.9 }
+  "total": { "calories": 413, "protein": 77.5, "carb": 0.0, "fat": 8.9 }
 }
 ```
 
@@ -71,7 +68,7 @@ One JSON object per meal:
 | `is_food`             | `false` for non-food input. Then `items` is empty and `total` is all zeros. Distinguishes "not food" from genuinely ~0 kcal foods (water, black coffee). |
 | `needs_clarification` | `true` when the input is too ambiguous to estimate responsibly. `clarification_question` holds the question for the user.                                |
 | `confidence`          | Meal-level score in [0, 1]. Per-item `confidence` is optional in v0.1.                                                                                   |
-| `items[].grams`       | Estimated portion size. **Required**: it separates _wrong food_ errors from _wrong portion_ errors, and the RAG pipeline (W3–W4) depends on it.          |
+| `items[].weight`      | Estimated portion in grams. **Required**: it separates _wrong food_ errors from _wrong portion_ errors, and the RAG pipeline (W3–W4) depends on it.     |
 | `total`               | Sum of items. Must equal the item sum within rounding (validated by the harness).                                                                        |
 
 ## 4. Dataset
@@ -251,3 +248,4 @@ How ambiguous portions are labelled in the golden set, so that scoring is determ
 | v0.1    | 2026-11-26 | §4: ground truth also covers Nutrition5k image labels (dataset totals, per g × 100) and self-photographed meals. §7.1: split stratified per modality: text by group × language, image by kcal bin, because image samples have no group or language. No threshold changed. |
 | v0.1    | 2026-11-26 | §4: image set is 30 Nutrition5k + 20 IFPRI atlas Vietnamese meals (was ~30 + ~10 self-photographed). §7.1: atlas split per meal. No threshold changed.                                                                                                                    |
 | v0.1    | 2026-11-26 | §4: IFPRI atlas labels: database entries chosen by Claude, values computed in code from atlas weights; reported separately. No threshold changed.                                                                                                                         |
+| v0.1    | 2026-12-02 | §3.2: field names follow the code schema `NutritionEstimate`: `grams` → `weight`, per-item values nested under `nutrients`, `kcal/protein_g/carbs_g/fat_g` → `calories/protein/carb/fat` (same names as the gold labels). Units unchanged. No threshold changed. |
