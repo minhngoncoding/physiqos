@@ -15,6 +15,7 @@ from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMClient, LLMResponse
 from evals.predictors.base import Predictor
 from evals.predictors.zero_shot_text import ZeroShotTextPredictor
+from evals.run_id import compute_run_id, dirty_files, file_hash, git_sha
 
 # Registry: the only place that lists valid predictor names.
 PREDICTORS: dict[str, type[Predictor]] = {
@@ -22,9 +23,6 @@ PREDICTORS: dict[str, type[Predictor]] = {
 }
 
 RUNS_DIR = REPO_ROOT / "runs"  # gitignored
-
-# TODO(3c): replace with the real run id (hash of config + inputs + git sha).
-TEMP_RUN_ID = "dev-test"
 
 
 def build_predictor(config: RunConfig, client: LLMClient) -> Predictor:
@@ -89,6 +87,31 @@ def to_line(sample: dict, response: LLMResponse) -> dict:
 
 def main(config_path: str) -> None:
     config = load_config(config_path)
+
+    # 1. Refuse a dirty tree: git_sha must describe the code that runs.
+    dirty = dirty_files()
+    if dirty:
+        sys.exit(
+            "Refusing to run: uncommitted changes (commit or stash them first):\n"
+            + "\n".join(f"  {line}" for line in dirty)
+        )
+
+    # 2. Run id from content: config + prompt file + dataset file + commit.
+    pinned = {
+        "prompt_hash": file_hash(resolve(config.prompt_path)),
+        "dataset_hash": file_hash(resolve(config.dataset_path)),
+        "git_sha": git_sha(),
+    }
+    run_id = compute_run_id(config, **pinned)
+    run_dir = RUNS_DIR / run_id
+
+    # 3. Same id = same run: point to it instead of paying for it again.
+    if run_dir.exists():
+        print(f"Run {run_id} already exists: {run_dir}")
+        print("Nothing to do. Delete that folder to run it again.")
+        return
+
+    # 4. Build everything that can fail on a typo before creating the folder.
     # The only place that knows which provider we call. The client is injected
     # into the predictor, so tests can pass a fake one.
     client = AnthropicClient(config)
@@ -97,24 +120,23 @@ def main(config_path: str) -> None:
         resolve(config.dataset_path), config.split, config.max_samples
     )
 
-    run_dir = RUNS_DIR / TEMP_RUN_ID
-    run_dir.mkdir(parents=True, exist_ok=True)
-    # mode="json" turns Path into str, so YAML can write it.
+    # 5. Record the run: the config as written + what the id was computed from.
+    run_dir.mkdir(parents=True)
+    record = {
+        **config.model_dump(mode="json"),  # mode="json": Path -> str for YAML
+        "pinned": {"run_id": run_id, **pinned},
+    }
     (run_dir / "config.yaml").write_text(
-        yaml.safe_dump(config.model_dump(mode="json"), sort_keys=False),
-        encoding="utf-8",
+        yaml.safe_dump(record, sort_keys=False), encoding="utf-8"
     )
 
-    print(
-        f"run {TEMP_RUN_ID}: {config.predictor} on {len(samples)} {config.split} samples"
-    )
-    # "w" = start a fresh file (3c will refuse to reuse a run dir instead).
+    # 6. One line per sample, written as soon as it is ready.
+    print(f"run {run_id}: {config.predictor} on {len(samples)} {config.split} samples")
     with (run_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
         for i, sample in enumerate(samples, start=1):
             response = predictor.predict(sample)
             line = to_line(sample, response)
-            # Write each line as soon as it is ready: a crash at sample 40
-            # keeps the first 39.
+            # A crash at sample 40 keeps the first 39.
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
             f.flush()
             print(
