@@ -4,6 +4,7 @@ The Anthropic SDK is replaced by a fake injected through the `client` argument,
 so these tests never hit the network or cost money.
 """
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import anthropic
@@ -16,7 +17,15 @@ from evals.llm.base import LLMRequest
 
 from app.domain.nutrition import NutritionEstimate
 
-CONFIG = RunConfig(model="claude-test", effort="low", max_tokens=100)
+CONFIG = RunConfig(
+    model="claude-test",
+    effort="low",
+    max_tokens=100,
+    predictor="zero_shot_text",
+    prompt_path=Path("unused.txt"),
+    dataset_path=Path("unused.jsonl"),
+    split="dev",
+)
 
 
 class FakeMessages:

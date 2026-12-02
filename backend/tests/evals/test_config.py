@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from evals.config import RunConfig, load_config
+from evals.config import RunConfig, load_config, resolve
 
 CONFIGS_DIR = Path(__file__).resolve().parents[2] / "configs"
 
@@ -13,6 +13,11 @@ VALID_YAML = """\
 model: claude-opus-5-5
 effort: low
 max_tokens: 16000
+predictor: zero_shot_text
+prompt_path: backend/evals/prompts/zero_shot_text/v1.txt
+dataset_path: data/text_v0.1.jsonl
+split: dev
+max_samples: 5
 """
 
 
@@ -31,7 +36,30 @@ def write_yaml(tmp_path):
 def test_load_valid_config(write_yaml):
     cfg = load_config(write_yaml(VALID_YAML))
 
-    assert cfg == RunConfig(model="claude-opus-5-5", effort="low", max_tokens=16000)
+    assert cfg == RunConfig(
+        model="claude-opus-5-5",
+        effort="low",
+        max_tokens=16000,
+        predictor="zero_shot_text",
+        prompt_path=Path("backend/evals/prompts/zero_shot_text/v1.txt"),
+        dataset_path=Path("data/text_v0.1.jsonl"),
+        split="dev",
+        max_samples=5,
+    )
+
+
+def test_max_samples_defaults_to_whole_split(write_yaml):
+    cfg = load_config(write_yaml(VALID_YAML.replace("max_samples: 5\n", "")))
+
+    assert cfg.max_samples is None
+
+
+def test_repo_config_paths_exist():
+    """Paths in the committed baseline config point at real files."""
+    cfg = load_config(CONFIGS_DIR / "baseline_text.yaml")
+
+    assert resolve(cfg.prompt_path).is_file()
+    assert resolve(cfg.dataset_path).is_file()
 
 
 def test_accepts_str_path(write_yaml):
@@ -65,6 +93,16 @@ def test_repo_configs_are_valid(config_file):
             VALID_YAML.replace("model: claude-opus-5-5\n", ""),
             "model",
             id="missing-model",
+        ),
+        pytest.param(
+            VALID_YAML.replace("split: dev", "split: train"),
+            "split",
+            id="invalid-split",
+        ),
+        pytest.param(
+            VALID_YAML.replace("max_samples: 5", "max_samples: 0"),
+            "max_samples",
+            id="zero-max-samples",
         ),
         pytest.param(VALID_YAML + "modle: x\n", "modle", id="unknown-key"),
     ],
