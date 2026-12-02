@@ -17,7 +17,7 @@ CONFIG = RunConfig(
     split="dev",
     max_samples=5,
 )
-PINNED = {"prompt_hash": "aaaa1111", "dataset_hash": "bbbb2222", "sha": "c0ffee"}
+PINNED = {"prompt_hash": "aaaa1111", "dataset_hash": "bbbb2222", "git_sha": "c0ffee"}
 
 
 def test_same_inputs_same_id():
@@ -48,7 +48,7 @@ def test_config_change_gives_new_id(config_change):
     assert compute_run_id(changed, **PINNED) != compute_run_id(CONFIG, **PINNED)
 
 
-@pytest.mark.parametrize("key", ["prompt_hash", "dataset_hash", "sha"])
+@pytest.mark.parametrize("key", ["prompt_hash", "dataset_hash", "git_sha"])
 def test_pinned_change_gives_new_id(key):
     changed = {**PINNED, key: "ffffffff"}
 

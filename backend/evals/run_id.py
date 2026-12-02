@@ -35,7 +35,7 @@ def dirty_files() -> list[str]:
 
 
 def compute_run_id(
-    config: RunConfig, prompt_hash: str, dataset_hash: str, sha: str
+    config: RunConfig, prompt_hash: str, dataset_hash: str, git_sha: str
 ) -> str:
     # Only what can change the output goes in. Paths are left out on purpose:
     # the file *content* is in via the two hashes.
@@ -48,7 +48,7 @@ def compute_run_id(
         "dataset_hash": dataset_hash,
         "split": config.split,
         "max_samples": config.max_samples,
-        "git_sha": sha,
+        "git_sha": git_sha,
     }
     # sort_keys: the same dict always gives the same string, so the same hash.
     text = json.dumps(payload, sort_keys=True)
