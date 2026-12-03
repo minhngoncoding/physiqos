@@ -16,6 +16,8 @@ from evals.llm.base import LLMClient, LLMResponse
 from evals.predictors.base import Predictor
 from evals.predictors.zero_shot_text import ZeroShotTextPredictor
 from evals.run_id import compute_run_id, dirty_files, file_hash, git_sha
+from langfuse import get_client
+from evals.tracing import TracedClient, sample_trace
 
 # Registry: the only place that lists valid predictor names.
 PREDICTORS: dict[str, type[Predictor]] = {
@@ -114,37 +116,46 @@ def main(config_path: str) -> None:
     # 4. Build everything that can fail on a typo before creating the folder.
     # The only place that knows which provider we call. The client is injected
     # into the predictor, so tests can pass a fake one.
-    client = AnthropicClient(config)
+    client = TracedClient(AnthropicClient(config), model=config.model)
     predictor = build_predictor(config, client)
     samples = load_samples(
         resolve(config.dataset_path), config.split, config.max_samples
     )
 
-    # 5. Record the run: the config as written + what the id was computed from.
-    run_dir.mkdir(parents=True)
-    record = {
-        **config.model_dump(mode="json"),  # mode="json": Path -> str for YAML
-        "pinned": {"run_id": run_id, **pinned},
-    }
-    (run_dir / "config.yaml").write_text(
-        yaml.safe_dump(record, sort_keys=False), encoding="utf-8"
-    )
+    try:
+        # 5. Record the run: the config as written + what the id was computed from.
+        run_dir.mkdir(parents=True)
+        record = {
+            **config.model_dump(mode="json"),  # mode="json": Path -> str for YAML
+            "pinned": {"run_id": run_id, **pinned},
+        }
+        (run_dir / "config.yaml").write_text(
+            yaml.safe_dump(record, sort_keys=False), encoding="utf-8"
+        )
 
-    # 6. One line per sample, written as soon as it is ready.
-    print(f"run {run_id}: {config.predictor} on {len(samples)} {config.split} samples")
-    with (run_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
-        for i, sample in enumerate(samples, start=1):
-            response = predictor.predict(sample)
-            line = to_line(sample, response)
-            # A crash at sample 40 keeps the first 39.
-            f.write(json.dumps(line, ensure_ascii=False) + "\n")
-            f.flush()
-            print(
-                f"[{i}/{len(samples)}] {sample['id']} "
-                f"l1={line['status_l1']} l2={line['status_l2']} "
-                f"{line['latency_ms']:.0f} ms"
-            )
-    print(f"→ {run_dir}")
+        # 6. One line per sample, written as soon as it is ready.
+        print(
+            f"run {run_id}: {config.predictor} on {len(samples)} {config.split} samples"
+        )
+        with (run_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
+            for i, sample in enumerate(samples, start=1):
+                with sample_trace(run_id, sample["id"], pinned["prompt_hash"]) as span:
+                    span.update(input=sample["input"])
+                    response = predictor.predict(sample)
+                    line = to_line(sample, response)
+                    line["trace_id"] = span.trace_id
+                    span.update(output=line["parsed"])
+                # A crash at sample 40 keeps the first 39.
+                f.write(json.dumps(line, ensure_ascii=False) + "\n")
+                f.flush()
+                print(
+                    f"[{i}/{len(samples)}] {sample['id']} "
+                    f"l1={line['status_l1']} l2={line['status_l2']} "
+                    f"{line['latency_ms']:.0f} ms"
+                )
+        print(f"→ {run_dir}")
+    finally:
+        get_client().flush()
 
 
 if __name__ == "__main__":
