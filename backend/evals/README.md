@@ -108,7 +108,7 @@ model. Failed samples get a line too.
 | Identity | `sample_id` (the dataset `id`: `t012`, `i034`)                                                                                           |
 | Layer 1  | `status_l1` (ok / api_error / timeout / refusal / max_tokens), `error_detail`, `attempts`, `input_tokens`, `output_tokens`, `latency_ms` |
 | Layer 2  | `text`, `parsed` (object or null), `status_l2` (ok / validation_error), `first_attempt_ok`                                               |
-| Link     | `trace_id` (null until Langfuse, W1 Thu)                                                                                                 |
+| Link     | `trace_id` (Langfuse trace of this sample, see §7)                                                                                       |
 
 Deliberately **not** stored:
 
@@ -130,3 +130,13 @@ come from the metric code.
 A sample can belong to several slices (e.g. a group D sample that is also
 "needs clarification"). Which subset each metric uses is decided when writing
 `metrics.py` (W1 Wed, 2/12), against eval-spec §5–6.
+
+## 7. Tracing (Langfuse)
+
+- **Langfuse Cloud** (3/12): eval data is public, setup takes minutes. Revisit
+  in W5 with real user data (mask it, or self-host).
+- One run = session (`run_id`), one sample = trace (`sample_trace`), one model
+  call = generation (`TracedClient`, a Decorator around `LLMClient`).
+- Anthropic SDK spans are dropped (`init_tracing`): otherwise each call is
+  counted twice.
+- Langfuse down does not break a run (checked 3/12), so no `try/except`.
