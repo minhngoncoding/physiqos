@@ -2,14 +2,45 @@
 
 - TracedClient: wraps any LLMClient; each complete() call = 1 generation.
 - sample_trace: one span (= one trace) per dataset sample, labelled with the run.
+- init_tracing: call once at startup, before anything calls get_client().
 """
 
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from langfuse import LangfuseSpan, get_client, propagate_attributes
+from langfuse import (
+    Langfuse,
+    LangfuseSpan,
+    get_client,
+    is_default_export_span,
+    propagate_attributes,
+)
+from opentelemetry.sdk.trace import ReadableSpan
 
 from evals.llm.base import LLMClient, LLMRequest, LLMResponse
+
+# The Anthropic SDK emits its own OpenTelemetry span for every messages.create.
+# Langfuse would export it as a second generation under TracedClient's one, so
+# tokens and cost would be counted twice per call. TracedClient is the single
+# source: it is provider-agnostic and records our own parse errors.
+DROPPED_SCOPES = {"com.anthropic.sdk.python"}
+
+
+def should_export_span(span: ReadableSpan) -> bool:
+    """Langfuse's default filter, minus provider SDK spans."""
+    scope = span.instrumentation_scope
+    if scope is not None and scope.name in DROPPED_SCOPES:
+        return False
+    return is_default_export_span(span)
+
+
+def init_tracing() -> Langfuse:
+    """Create the Langfuse client with our span filter.
+
+    get_client() returns this same instance afterwards, so this must run before
+    the first get_client() call (TracedClient, sample_trace).
+    """
+    return Langfuse(should_export_span=should_export_span)
 
 
 class TracedClient(LLMClient):

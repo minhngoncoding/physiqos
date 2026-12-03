@@ -17,7 +17,7 @@ from evals.predictors.base import Predictor
 from evals.predictors.zero_shot_text import ZeroShotTextPredictor
 from evals.run_id import compute_run_id, dirty_files, file_hash, git_sha
 from langfuse import get_client
-from evals.tracing import TracedClient, sample_trace
+from evals.tracing import TracedClient, init_tracing, sample_trace
 
 # Registry: the only place that lists valid predictor names.
 PREDICTORS: dict[str, type[Predictor]] = {
@@ -116,6 +116,7 @@ def main(config_path: str) -> None:
     # 4. Build everything that can fail on a typo before creating the folder.
     # The only place that knows which provider we call. The client is injected
     # into the predictor, so tests can pass a fake one.
+    init_tracing()  # before TracedClient: it calls get_client()
     client = TracedClient(AnthropicClient(config), model=config.model)
     predictor = build_predictor(config, client)
     samples = load_samples(

@@ -5,10 +5,12 @@ has no keys, so nothing is sent either.
 """
 
 import pytest
+from opentelemetry.sdk.trace import ReadableSpan
+from opentelemetry.sdk.util.instrumentation import InstrumentationScope
 from pydantic import BaseModel
 
 from evals.llm.base import LLMClient, LLMRequest, LLMResponse
-from evals.tracing import TracedClient
+from evals.tracing import TracedClient, should_export_span
 
 
 class Estimate(BaseModel):
@@ -76,3 +78,25 @@ def test_passes_the_request_through_once():
 def test_is_an_llm_client():
     # Runner and predictors type against LLMClient; the wrapper must fit there.
     assert isinstance(TracedClient(FakeClient(OK), model="test-model"), LLMClient)
+
+
+# --- span filter --------------------------------------------------------------
+
+
+def _span(scope_name: str, attributes: dict | None = None) -> ReadableSpan:
+    return ReadableSpan(
+        name="x",
+        instrumentation_scope=InstrumentationScope(scope_name),
+        attributes=attributes or {},
+    )
+
+
+def test_drops_the_anthropic_sdk_span():
+    # It carries gen_ai.* attributes, so the default filter alone would keep it.
+    span = _span("com.anthropic.sdk.python", {"gen_ai.operation.name": "chat"})
+    assert should_export_span(span) is False
+
+
+def test_keeps_other_genai_spans():
+    span = _span("some.other.instrumentor", {"gen_ai.operation.name": "chat"})
+    assert should_export_span(span) is True
