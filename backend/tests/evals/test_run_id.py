@@ -62,6 +62,13 @@ def test_path_is_not_in_the_id():
     assert compute_run_id(moved, **PINNED) == compute_run_id(CONFIG, **PINNED)
 
 
+def test_cost_cap_is_not_in_the_id():
+    """A cost cap decides when a run stops, not what the model answers."""
+    capped = CONFIG.model_copy(update={"max_cost_usd": 1.0})
+
+    assert compute_run_id(capped, **PINNED) == compute_run_id(CONFIG, **PINNED)
+
+
 def test_file_hash_follows_content_not_name(tmp_path):
     a = tmp_path / "text_v0.1.jsonl"
     b = tmp_path / "other_name.jsonl"

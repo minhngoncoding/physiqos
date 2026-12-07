@@ -28,6 +28,10 @@ class RunConfig(BaseModel):
     split: Literal["dev", "test"]
     max_samples: int | None = Field(default=None, ge=1)  # None = whole split
 
+    # Safety cap for one run, in USD. None = no cap. Not part of the run id:
+    # it never changes what the model answers, it only decides when to stop.
+    max_cost_usd: float | None = Field(default=None, gt=0)
+
 
 def resolve(path: Path) -> Path:
     """Turn a config path (relative to the repo root) into an absolute path."""

@@ -54,6 +54,18 @@ def test_max_samples_defaults_to_whole_split(write_yaml):
     assert cfg.max_samples is None
 
 
+def test_max_cost_usd_defaults_to_no_cap(write_yaml):
+    cfg = load_config(write_yaml(VALID_YAML))
+
+    assert cfg.max_cost_usd is None
+
+
+def test_max_cost_usd_is_loaded(write_yaml):
+    cfg = load_config(write_yaml(VALID_YAML + "max_cost_usd: 2.5\n"))
+
+    assert cfg.max_cost_usd == 2.5
+
+
 def test_repo_config_paths_exist():
     """Paths in the committed baseline config point at real files."""
     cfg = load_config(CONFIGS_DIR / "baseline_text.yaml")
@@ -103,6 +115,14 @@ def test_repo_configs_are_valid(config_file):
             VALID_YAML.replace("max_samples: 5", "max_samples: 0"),
             "max_samples",
             id="zero-max-samples",
+        ),
+        pytest.param(
+            VALID_YAML + "max_cost_usd: 0\n", "max_cost_usd", id="zero-max-cost"
+        ),
+        pytest.param(
+            VALID_YAML + "max_cost_usd: -1\n",
+            "max_cost_usd",
+            id="negative-max-cost",
         ),
         pytest.param(VALID_YAML + "modle: x\n", "modle", id="unknown-key"),
     ],

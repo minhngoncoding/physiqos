@@ -38,7 +38,8 @@ def compute_run_id(
     config: RunConfig, prompt_hash: str, dataset_hash: str, git_sha: str
 ) -> str:
     # Only what can change the output goes in. Paths are left out on purpose:
-    # the file *content* is in via the two hashes.
+    # the file *content* is in via the two hashes. max_cost_usd is left out too:
+    # a cap changes when a run stops, not what any prediction is.
     payload = {
         "model": config.model,
         "effort": config.effort,
