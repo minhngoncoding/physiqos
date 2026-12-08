@@ -20,7 +20,22 @@ from evals.config import resolve
 from evals.run_id import file_hash
 
 MACROS = ("protein", "carb", "fat")
-GROUPS = ("A", "B", "C", "D")
+GROUPS = ("A", "B", "C", "D", "image_single", "image_multi")
+
+# Image samples have no text group (eval-spec §7.1): the slice comes from the
+# image source. A Nutrition5k photo is one cafeteria plate (single dish); an
+# IFPRI atlas photo is a tray of several dishes. This also keeps the IFPRI
+# meals, labeled with Claude's help, reported apart (eval-spec §4).
+IMAGE_SLICE = {"nutrition5k": "image_single", "ifpri_atlas": "image_multi"}
+
+
+def sample_group(sample: dict) -> str:
+    if "group" in sample:
+        return sample["group"]
+    source = sample["images"][0]["source"]
+    if source not in IMAGE_SLICE:
+        raise ValueError(f"{sample['id']}: no slice for image source {source!r}")
+    return IMAGE_SLICE[source]
 
 
 @dataclass
@@ -63,7 +78,7 @@ def build_records(predictions: list[dict], gold_by_id: dict[str, dict]) -> list[
         records.append(
             Record(
                 sample_id=line["sample_id"],
-                group=sample["group"],
+                group=sample_group(sample),
                 gold=sample["label"],
                 is_non_food="non_food" in sample["tags"],
                 expected_clarification=sample["expected_needs_clarification"],
@@ -162,12 +177,12 @@ def main(run_dir: str) -> None:
     )
 
     print(f"run {result['run_id']}: {len(records)} samples → {run / 'metrics.json'}")
-    print(f"{'slice':<6}{'n':>4}{'fail':>6}{'MdAPE':>9}{'MSPE':>9}{'pass':>7}")
+    print(f"{'slice':<14}{'n':>4}{'fail':>6}{'MdAPE':>9}{'MSPE':>9}{'pass':>7}")
     for name, block in result["calories"].items():
         if block["n"] == 0:
             continue
         print(
-            f"{name:<6}{block['n']:>4}{block['n_failed']:>6}"
+            f"{name:<14}{block['n']:>4}{block['n_failed']:>6}"
             f"{_pct(block['mdape']):>9}{_pct(block['mspe']):>9}"
             f"{_pct(block['pass_rate']):>7}"
         )

@@ -98,3 +98,35 @@ def test_score_writes_metrics_json(run_dir):
     assert handling["over_ask_rate"] == pytest.approx(1 / 2)  # t2 counts as asking
     assert handling["schema_validity"] == pytest.approx(3 / 4)
     assert result["run_id"] == "test1234"
+
+
+@pytest.mark.parametrize(
+    ("source", "slice_"), [("nutrition5k", "image_single"), ("ifpri_atlas", "image_multi")]
+)
+def test_image_samples_are_sliced_by_source(tmp_path, source, slice_):
+    sample = {
+        "id": "i1",
+        "images": [{"path": "x.png", "source": source}],
+        "tags": [],
+        "expected_needs_clarification": False,
+        "label": {"calories": 100.0, "protein": 10.0, "carb": 5.0, "fat": 2.0},
+        "split": "dev",
+    }
+    data_path = tmp_path / "data.jsonl"
+    data_path.write_text(json.dumps(sample), encoding="utf-8")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "predictions.jsonl").write_text(
+        json.dumps(prediction("i1", 100.0)), encoding="utf-8"
+    )
+    config = {
+        "dataset_path": str(data_path),
+        "pinned": {"run_id": "img12345", "dataset_hash": file_hash(data_path)},
+    }
+    (run / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
+
+    main(str(run))
+    result = json.loads((run / "metrics.json").read_text(encoding="utf-8"))
+
+    assert result["calories"][slice_]["n"] == 1
+    assert result["calories"][slice_]["pass_rate"] == 1.0

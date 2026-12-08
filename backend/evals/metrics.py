@@ -14,8 +14,15 @@ import random
 import statistics
 from collections.abc import Callable, Sequence
 
-# Pass-rule tolerance per text group (eval-spec §6).
-TOLERANCE = {"A": 0.10, "B": 0.15, "C": 0.20, "D": 0.25}
+# Pass-rule tolerance per slice (eval-spec §6): text groups A–D, then image.
+TOLERANCE = {
+    "A": 0.10,
+    "B": 0.15,
+    "C": 0.20,
+    "D": 0.25,
+    "image_single": 0.20,
+    "image_multi": 0.25,
+}
 
 PASS_FLOOR_KCAL = 30  # §5.1: absolute slack so near-zero items don't dominate
 MIN_Y_FOR_PERCENT = 50  # §5.1: percentage metrics only for y >= 50 kcal
