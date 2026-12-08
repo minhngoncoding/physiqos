@@ -21,6 +21,7 @@ IFPRI atlas (data/ifpri_atlas_selected.json), for each selected meal photo:
 - Entries without items yet are skipped and reported as pending.
 
 Rows whose images are self-photographed are kept as they are.
+Every image gets the sha256 of its file bytes (images are not in git).
 Every row is checked with ImageMeal before anything is written.
 
 Usage:
@@ -37,7 +38,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
-from dataset_schema import ImageMeal
+from dataset_schema import ImageMeal, file_sha256
 from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +68,7 @@ def load_dish_metadata() -> dict[str, dict]:
             if len(parts) < len(DISH_COLS):
                 continue
             dish = dict(zip(DISH_COLS, parts))
-            rest = parts[len(DISH_COLS):]
+            rest = parts[len(DISH_COLS) :]
             dish["ingredients"] = [
                 dict(zip(INGR_COLS, rest[i : i + len(INGR_COLS)]))
                 for i in range(0, len(rest), len(INGR_COLS))
@@ -155,7 +156,9 @@ def atlas_dish_id(entry: dict) -> str:
 def build_atlas_row(sample_id: str, entry: dict) -> dict:
     items = entry["items"]
     label = {
-        name: round(sum(i["weight"] * i["nutrient_per_100g"][name] / 100 for i in items), 4)
+        name: round(
+            sum(i["weight"] * i["nutrient_per_100g"][name] / 100 for i in items), 4
+        )
         for name in ("calories", "protein", "carb", "fat")
     }
     return {
@@ -204,12 +207,18 @@ def assign_splits(rows: list[dict], frozen: dict[str, str]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--write", action="store_true", help="write data/image_v0.1.jsonl")
+    parser.add_argument(
+        "--write", action="store_true", help="write data/image_v0.1.jsonl"
+    )
     args = parser.parse_args()
 
     existing = []
     if OUT.exists():
-        existing = [json.loads(x) for x in OUT.read_text(encoding="utf-8").splitlines() if x.strip()]
+        existing = [
+            json.loads(x)
+            for x in OUT.read_text(encoding="utf-8").splitlines()
+            if x.strip()
+        ]
     self_rows = [r for r in existing if any(i["source"] == "self" for i in r["images"])]
     frozen = {
         r["images"][0]["dish_id"]: r["split"]
@@ -240,7 +249,11 @@ def main() -> None:
     assign_splits(rows, frozen)
 
     atlas_rows, pending = [], []
-    atlas = json.loads(ATLAS_SELECTED.read_text(encoding="utf-8")) if ATLAS_SELECTED.exists() else []
+    atlas = (
+        json.loads(ATLAS_SELECTED.read_text(encoding="utf-8"))
+        if ATLAS_SELECTED.exists()
+        else []
+    )
     for entry in sorted(atlas, key=atlas_dish_id):
         if not entry["items"] or not entry["labeled_by"]:
             pending.append(atlas_dish_id(entry))
@@ -252,6 +265,19 @@ def main() -> None:
         atlas_rows.append(build_atlas_row(sample_id, entry))
 
     all_rows = sorted(rows + atlas_rows + self_rows, key=lambda r: r["id"])
+    # Pin every image to its bytes. A changed image shows up as a changed
+    # sha256 in `git diff` of the jsonl, so it can't slip in unnoticed.
+    missing = []
+    for row in all_rows:
+        for image in row["images"]:
+            file = ROOT / image["path"]
+            if not file.is_file():
+                missing.append(f"[{row['id']}] missing image {image['path']}")
+                continue
+            image["sha256"] = file_sha256(file)
+    if missing:
+        print("\n".join(missing))
+        sys.exit(1)
     errors = []
     for row in all_rows:
         try:
@@ -264,15 +290,21 @@ def main() -> None:
         print("\n".join(errors))
         sys.exit(1)
 
-    splits = Counter((next(t for t in r["tags"] if t.startswith("kcal_")), r["split"]) for r in rows)
+    splits = Counter(
+        (next(t for t in r["tags"] if t.startswith("kcal_")), r["split"]) for r in rows
+    )
     print(
         f"{len(rows)} Nutrition5k + {len(atlas_rows)} IFPRI atlas + "
         f"{len(self_rows)} self-photographed rows, all valid"
     )
     if pending:
-        print(f"IFPRI atlas: {len(pending)} meal(s) pending labels ({', '.join(pending[:5])}{', ...' if len(pending) > 5 else ''})")
+        print(
+            f"IFPRI atlas: {len(pending)} meal(s) pending labels ({', '.join(pending[:5])}{', ...' if len(pending) > 5 else ''})"
+        )
     for kcal in sorted({k for k, _ in splits}):
-        print(f"  {kcal:<14} dev {splits[(kcal, 'dev')]:>2}  test {splits[(kcal, 'test')]:>2}")
+        print(
+            f"  {kcal:<14} dev {splits[(kcal, 'dev')]:>2}  test {splits[(kcal, 'test')]:>2}"
+        )
 
     if args.write:
         with OUT.open("w", encoding="utf-8") as f:

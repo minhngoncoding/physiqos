@@ -1,0 +1,11 @@
+# Baseline ảnh v0.1: cùng model/effort với baseline_text để so sánh được.
+# Dev = 36 mẫu (22 Nutrition5k + 14 IFPRI). Dry run: đổi max_samples thành 3.
+model: claude-opus-5-5
+effort: low
+max_tokens: 16000
+predictor: zero_shot_image
+prompt_path: backend/evals/prompts/zero_shot_image/v1.txt
+dataset_path: data/image_v0.1.jsonl
+split: dev
+max_samples: null
+max_cost_usd: 1.0
