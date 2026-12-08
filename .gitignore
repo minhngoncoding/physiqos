@@ -25,7 +25,8 @@ data/raw/
 data/external/
 data/FoodData_Central_*.json
 data/.cache/
-runs/
+# Run outputs at the repo root only, not backend/configs/runs/.
+/runs/
 *.parquet
 *.zip
 

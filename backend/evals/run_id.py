@@ -40,9 +40,10 @@ def blocks_run(status_line: str) -> bool:
     # "XY path". Split on whitespace, not a fixed column: _git() strips the
     # output, so the first line may have lost its leading space (" M" -> "M").
     path = status_line.split(maxsplit=1)[1]
-    if " -> " in path:  # rename: "old -> new", both sides must be allowed
-        return any(not p.startswith(NOT_BLOCKING_PREFIX) for p in path.split(" -> "))
-    return not path.startswith(NOT_BLOCKING_PREFIX)
+    # Rename: "old -> new", both sides must be allowed. Git puts quotes around a
+    # path with spaces or non-ASCII characters ("thử nghiệm.yaml"); strip them.
+    paths = [p.strip('"') for p in path.split(" -> ")]
+    return any(not p.startswith(NOT_BLOCKING_PREFIX) for p in paths)
 
 
 def dirty_files() -> list[str]:

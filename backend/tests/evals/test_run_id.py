@@ -96,6 +96,9 @@ def test_file_hash_follows_content_not_name(tmp_path):
         (" M data/image_v0.1.jsonl", True),
         ("R  backend/configs/a.yaml -> backend/configs/runs/a.yaml", False),
         ("R  backend/evals/a.py -> backend/configs/a.py", True),
+        # Non-ASCII or spaces: git quotes the path and escapes the bytes.
+        (' M "backend/configs/runs/th\\341\\273\\255 nghi\\341\\273\\207m.yaml"', False),
+        (' M "backend/evals/th\\341\\273\\255.py"', True),
     ],
 )
 def test_only_configs_may_be_dirty(line, blocks):

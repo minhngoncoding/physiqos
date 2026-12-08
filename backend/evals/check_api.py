@@ -5,13 +5,14 @@ Run from backend/:
 """
 
 from app.domain.nutrition import NutritionEstimate
-from evals.config import load_config
+from evals.config import REPO_ROOT, load_config
 from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMRequest
 
 
 def main() -> None:
-    config = load_config("configs/runs/baseline_text.yaml")
+    # Repo-root path, like the rest of the harness: works from any cwd.
+    config = load_config(REPO_ROOT / "backend/configs/runs/baseline_text.yaml")
     client = AnthropicClient(config)
 
     resp = client.complete(
