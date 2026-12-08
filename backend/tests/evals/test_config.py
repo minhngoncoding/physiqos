@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from evals.config import RunConfig, load_config, resolve
 
-CONFIGS_DIR = Path(__file__).resolve().parents[2] / "configs"
+RUN_CONFIGS_DIR = Path(__file__).resolve().parents[2] / "configs" / "runs"
 
 VALID_YAML = """\
 model: claude-opus-5-5
@@ -68,7 +68,7 @@ def test_max_cost_usd_is_loaded(write_yaml):
 
 def test_repo_config_paths_exist():
     """Paths in the committed baseline config point at real files."""
-    cfg = load_config(CONFIGS_DIR / "baseline_text.yaml")
+    cfg = load_config(RUN_CONFIGS_DIR / "baseline_text.yaml")
 
     assert resolve(cfg.prompt_path).is_file()
     assert resolve(cfg.dataset_path).is_file()
@@ -81,10 +81,12 @@ def test_accepts_str_path(write_yaml):
 
 
 @pytest.mark.parametrize(
-    "config_file", sorted(CONFIGS_DIR.glob("*.yaml")), ids=lambda p: p.name
+    "config_file",
+    sorted(RUN_CONFIGS_DIR.glob("*.yaml")),
+    ids=lambda p: p.name,
 )
 def test_repo_configs_are_valid(config_file):
-    """Every config committed under configs/ must load without errors."""
+    """Every run config committed under configs/runs/ must load without errors."""
     load_config(config_file)
 
 

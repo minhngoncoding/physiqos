@@ -1,7 +1,7 @@
 """Run one eval: config -> predictor -> samples -> runs/<id>/.
 
 Usage (from backend/):
-    uv run --env-file .env python -m evals.run configs/baseline_text.yaml
+    uv run --env-file .env python -m evals.run configs/runs/baseline_text.yaml
 """
 
 import json

@@ -11,7 +11,7 @@ from evals.llm.base import LLMRequest
 
 
 def main() -> None:
-    config = load_config("configs/baseline_text.yaml")
+    config = load_config("configs/runs/baseline_text.yaml")
     client = AnthropicClient(config)
 
     resp = client.complete(
