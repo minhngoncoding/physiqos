@@ -4,6 +4,7 @@ The Anthropic SDK is replaced by a fake injected through the `client` argument,
 so these tests never hit the network or cost money.
 """
 
+import base64
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,7 +14,7 @@ import pytest
 
 from evals.config import RunConfig
 from evals.llm.anthropic_client import AnthropicClient
-from evals.llm.base import LLMRequest
+from evals.llm.base import ImageInput, LLMRequest
 
 from app.domain.nutrition import NutritionEstimate
 
@@ -101,6 +102,60 @@ def test_system_omitted_when_none():
     client.complete(LLMRequest(prompt="hi"))
 
     assert "system" not in fake.calls[0]
+
+
+def image_block(data: bytes, media_type: str) -> dict:
+    """The Anthropic content block we expect for one image."""
+    return {
+        "type": "image",
+        "source": {
+            "type": "base64",
+            "media_type": media_type,
+            "data": base64.standard_b64encode(data).decode(),
+        },
+    }
+
+
+def test_image_is_sent_before_text():
+    client, fake = make_client(make_message([text_block("ok")]))
+
+    client.complete(
+        LLMRequest(
+            prompt="1 tô phở bò",
+            images=[ImageInput(data=b"fake-jpeg", media_type="image/jpeg")],
+        )
+    )
+
+    assert fake.calls[0]["messages"] == [
+        {
+            "role": "user",
+            "content": [
+                image_block(b"fake-jpeg", "image/jpeg"),
+                {"type": "text", "text": "1 tô phở bò"},
+            ],
+        }
+    ]
+
+
+def test_several_images_keep_their_order():
+    client, fake = make_client(make_message([text_block("ok")]))
+
+    client.complete(
+        LLMRequest(
+            prompt="hi",
+            images=[
+                ImageInput(data=b"first", media_type="image/jpeg"),
+                ImageInput(data=b"second", media_type="image/png"),
+            ],
+        )
+    )
+
+    content = fake.calls[0]["messages"][0]["content"]
+    assert content == [
+        image_block(b"first", "image/jpeg"),
+        image_block(b"second", "image/png"),
+        {"type": "text", "text": "hi"},
+    ]
 
 
 # --- Response normalization: Anthropic Message -> LLMResponse ----------------

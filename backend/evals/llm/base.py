@@ -1,6 +1,12 @@
 from abc import ABC, abstractmethod
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class ImageInput(BaseModel):
+    data: bytes
+    media_type: Literal["image/jpeg", "image/png", "image/gif", "image/webp"]
 
 
 class LLMRequest(BaseModel):
@@ -8,6 +14,7 @@ class LLMRequest(BaseModel):
     system_prompt: str | None = None
     # The class (not an instance) the output must follow. None = free text.
     output_schema: type[BaseModel] | None = None
+    images: list[ImageInput] = Field(default_factory=list)
 
 
 class LLMResponse(BaseModel):

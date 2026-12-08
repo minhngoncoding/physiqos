@@ -1,3 +1,4 @@
+import base64
 import time
 
 import anthropic
@@ -14,13 +15,33 @@ class AnthropicClient(LLMClient):
         self.config = config
         self._client = client or anthropic.Anthropic()
 
+    def _content(self, request: LLMRequest) -> str | list[dict]:
+        if not request.images:
+            return request.prompt
+
+        blocks = []
+        for image in request.images:
+            blocks.append(
+                {
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": image.media_type,
+                        # base64 gives bytes; the JSON body needs a str
+                        "data": base64.standard_b64encode(image.data).decode(),
+                    },
+                }
+            )
+
+        return [*blocks, {"type": "text", "text": request.prompt}]
+
     def complete(self, request: LLMRequest) -> LLMResponse:
         # Convert Request to anthropic format
         kwargs = {
             "model": self.config.model,
             "max_tokens": self.config.max_tokens,
             "output_config": {"effort": self.config.effort},
-            "messages": [{"role": "user", "content": request.prompt}],
+            "messages": [{"role": "user", "content": self._content(request)}],
         }
 
         if request.system_prompt is not None:
