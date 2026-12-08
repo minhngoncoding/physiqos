@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from evals.config import RunConfig
-from evals.run_id import compute_run_id, file_hash
+from evals.run_id import blocks_run, compute_run_id, file_hash
 
 CONFIG = RunConfig(
     model="claude-opus-5-5",
@@ -80,3 +80,20 @@ def test_file_hash_follows_content_not_name(tmp_path):
     b.write_text('{"id": "t001 "}\n', encoding="utf-8")  # one extra character
 
     assert file_hash(a) != file_hash(b)
+
+
+@pytest.mark.parametrize(
+    ("line", "blocks"),
+    [
+        (" M backend/configs/runs/baseline_image.yaml", False),
+        ("?? backend/configs/runs/new.yaml", False),
+        (" M backend/configs/pricing.yaml", False),
+        (" M backend/evals/run.py", True),
+        (" M backend/evals/prompts/zero_shot_image/v1.txt", True),
+        (" M data/image_v0.1.jsonl", True),
+        ("R  backend/configs/a.yaml -> backend/configs/runs/a.yaml", False),
+        ("R  backend/evals/a.py -> backend/configs/a.py", True),
+    ],
+)
+def test_only_configs_may_be_dirty(line, blocks):
+    assert blocks_run(line) is blocks

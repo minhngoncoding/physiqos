@@ -28,7 +28,9 @@ dataset_hash, split, max_samples, git_sha)[:8]`.
   repeated run, deferred to week-01 §8.
 - `git_sha` only covers committed code. The runner refuses to run on a dirty
   working tree (`git status --porcelain` not empty), otherwise uncommitted code
-  changes would reuse an old run id. A docs-only commit also changes the id:
+  changes would reuse an old run id. Exception: `backend/configs/` may be
+  dirty, since a run config is recorded in full in the run id and in
+  `runs/<id>/config.yaml` (`blocks_run` in `run_id.py`). A docs-only commit also changes the id:
   an unneeded re-run is cheaper than silently reusing stale results.
 - Known trade-off: hashing the whole dataset file means a label-only fix also
   forces a re-run. Acceptable at 75 samples and a few cents per run; split into

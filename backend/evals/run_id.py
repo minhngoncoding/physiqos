@@ -28,10 +28,26 @@ def git_sha() -> str:
     return _git("rev-parse", "HEAD")
 
 
+# Uncommitted changes here do not block a run: a run config is already
+# recorded in full (its fields in the run id, the whole file copied to
+# runs/<id>/config.yaml), and pricing.yaml only decides when a run stops.
+# Prompts and data still block: they are project assets that need git history.
+NOT_BLOCKING_PREFIX = "backend/configs/"
+
+
+def blocks_run(status_line: str) -> bool:
+    """True if one `git status --porcelain` line must stop the runner."""
+    path = status_line[3:]  # "XY path"
+    if " -> " in path:  # rename: "old -> new", both sides must be allowed
+        return any(not p.startswith(NOT_BLOCKING_PREFIX) for p in path.split(" -> "))
+    return not path.startswith(NOT_BLOCKING_PREFIX)
+
+
 def dirty_files() -> list[str]:
-    """Uncommitted changes. Not empty = git_sha does not describe the code."""
+    """Uncommitted changes that stop a run. Not empty = git_sha does not
+    describe the code."""
     out = _git("status", "--porcelain")
-    return out.splitlines() if out else []
+    return [line for line in out.splitlines() if blocks_run(line)] if out else []
 
 
 def compute_run_id(
