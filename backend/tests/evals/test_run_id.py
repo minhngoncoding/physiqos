@@ -86,6 +86,9 @@ def test_file_hash_follows_content_not_name(tmp_path):
     ("line", "blocks"),
     [
         (" M backend/configs/runs/baseline_image.yaml", False),
+        # First line after _git() strips the output: leading space gone.
+        ("M backend/configs/runs/baseline_image.yaml", False),
+        ("M backend/evals/run.py", True),
         ("?? backend/configs/runs/new.yaml", False),
         (" M backend/configs/pricing.yaml", False),
         (" M backend/evals/run.py", True),
