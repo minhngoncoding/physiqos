@@ -8,4 +8,4 @@ prompt_path: backend/evals/prompts/zero_shot_image/v1.txt
 dataset_path: data/image_v0.1.jsonl
 split: dev
 max_samples: null
-max_cost_usd: 3.0
+max_cost_usd: 1.0
