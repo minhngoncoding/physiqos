@@ -6,6 +6,9 @@ Usage (from backend/):
 
 import json
 import sys
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -15,6 +18,7 @@ from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMClient, LLMResponse
 from evals.predictors.base import Predictor
 from evals.predictors.zero_shot_text import ZeroShotTextPredictor
+from evals.pricing import Prices, cost_usd, load_prices
 from evals.run_id import compute_run_id, dirty_files, file_hash, git_sha
 from langfuse import get_client
 from evals.tracing import TracedClient, init_tracing, sample_trace
@@ -87,6 +91,61 @@ def to_line(sample: dict, response: LLMResponse) -> dict:
     }
 
 
+@dataclass
+class RunResult:
+    n_done: int
+    cost_usd: float
+    stop_reason: str | None  # None = every sample ran; "max_cost_usd" = cap hit
+
+
+def no_trace(sample: dict) -> AbstractContextManager:
+    return nullcontext()  # yields None: no span
+
+
+def run_samples(
+    predictor: Predictor,
+    samples: list[dict],
+    out_path: Path,
+    *,
+    model: str,
+    prices: Prices,
+    max_cost_usd: float | None,
+    trace: Callable[[dict], AbstractContextManager] = no_trace,
+) -> RunResult:
+    """Run the samples in order, one line per sample in `out_path`.
+
+    The cap is checked after each sample, so a run can go over it by at most
+    the cost of one sample. Failed calls still count: their tokens are billed.
+    """
+    price = prices[model]  # main() checked that the model is in the table
+    total = 0.0
+    n_done = 0
+    with out_path.open("w", encoding="utf-8") as f:
+        for i, sample in enumerate(samples, start=1):
+            with trace(sample) as span:
+                if span is not None:
+                    span.update(input=sample["input"])
+                response = predictor.predict(sample)
+                line = to_line(sample, response)
+                if span is not None:
+                    line["trace_id"] = span.trace_id
+                    span.update(output=line["parsed"])
+            # A crash at sample 40 keeps the first 39.
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
+            f.flush()
+            n_done += 1
+            total += cost_usd(response, price)
+            print(
+                f"[{i}/{len(samples)}] {sample['id']} "
+                f"l1={line['status_l1']} l2={line['status_l2']} "
+                f"{line['latency_ms']:.0f} ms ${total:.3f}"
+            )
+            if max_cost_usd is not None and total > max_cost_usd:
+                print(f"Stopped: ${total:.3f} > max_cost_usd ${max_cost_usd}")
+                return RunResult(n_done, total, "max_cost_usd")
+    return RunResult(n_done, total, None)
+
+
 def main(config_path: str) -> None:
     config = load_config(config_path)
 
@@ -122,6 +181,9 @@ def main(config_path: str) -> None:
     samples = load_samples(
         resolve(config.dataset_path), config.split, config.max_samples
     )
+    prices = load_prices()
+    if config.model not in prices:
+        sys.exit(f"No price for {config.model!r} in pricing.yaml: add it first.")
 
     try:
         # 5. Record the run: the config as written + what the id was computed from.
@@ -138,22 +200,18 @@ def main(config_path: str) -> None:
         print(
             f"run {run_id}: {config.predictor} on {len(samples)} {config.split} samples"
         )
-        with (run_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
-            for i, sample in enumerate(samples, start=1):
-                with sample_trace(run_id, sample["id"], pinned["prompt_hash"]) as span:
-                    span.update(input=sample["input"])
-                    response = predictor.predict(sample)
-                    line = to_line(sample, response)
-                    line["trace_id"] = span.trace_id
-                    span.update(output=line["parsed"])
-                # A crash at sample 40 keeps the first 39.
-                f.write(json.dumps(line, ensure_ascii=False) + "\n")
-                f.flush()
-                print(
-                    f"[{i}/{len(samples)}] {sample['id']} "
-                    f"l1={line['status_l1']} l2={line['status_l2']} "
-                    f"{line['latency_ms']:.0f} ms"
-                )
+        result = run_samples(
+            predictor,
+            samples,
+            run_dir / "predictions.jsonl",
+            model=config.model,
+            prices=prices,
+            max_cost_usd=config.max_cost_usd,
+            trace=lambda sample: sample_trace(
+                run_id, sample["id"], pinned["prompt_hash"]
+            ),
+        )
+        print(f"{result.n_done} samples, ${result.cost_usd:.3f}")
         print(f"→ {run_dir}")
     finally:
         get_client().flush()

@@ -1,0 +1,34 @@
+# Giá API, USD cho mỗi 1 triệu token (bậc standard). Kiểm tra lần cuối: 2026-12-08.
+
+# Anthropic
+claude-opus-5-5:
+  input_per_mtok: 4.00
+  output_per_mtok: 20.00
+claude-sonnet-5-5:
+  input_per_mtok: 2.00
+  output_per_mtok: 10.00
+claude-haiku-5-5:  # giá cho prompt ≤ 100K token
+  input_per_mtok: 0.10
+  output_per_mtok: 0.50
+
+# OpenAI (developers.openai.com/api/docs/pricing) · giá cho input ≤ 272K token
+gpt-6.2-astra:
+  input_per_mtok: 8.00
+  output_per_mtok: 40.00
+gpt-6.2-sol:
+  input_per_mtok: 2.00
+  output_per_mtok: 10.00
+gpt-6-luna:
+  input_per_mtok: 0.10
+  output_per_mtok: 0.50
+
+# Google (aistudio.google.com/docs/pricing) · output đã gồm thinking token
+gemini-4-carbon:
+  input_per_mtok: 4.00
+  output_per_mtok: 20.00
+gemini-4-hydrogen:
+  input_per_mtok: 1.50
+  output_per_mtok: 7.50
+gemini-3.5-flash-lite:
+  input_per_mtok: 0.30
+  output_per_mtok: 2.50

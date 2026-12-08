@@ -8,4 +8,4 @@ prompt_path: backend/evals/prompts/zero_shot_image/v1.txt
 dataset_path: data/image_v0.1.jsonl
 split: dev
 max_samples: null
-max_cost_usd: 5.0  # trần an toàn cho 1 lần chạy; chỉnh lại theo chi phí thật sau dry run 3 mẫu
+max_cost_usd: 3.0

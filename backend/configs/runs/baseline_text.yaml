@@ -6,3 +6,4 @@ prompt_path: backend/evals/prompts/zero_shot_text/v1.txt
 dataset_path: data/text_v0.1.jsonl
 split: dev
 max_samples: null
+max_cost_usd: 1.5
