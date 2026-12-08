@@ -72,6 +72,8 @@ def run_dir(tmp_path):
     )
     config = {
         "dataset_path": str(data_path),  # absolute: resolve() keeps it
+        "split": "dev",
+        "max_samples": None,
         "pinned": {"run_id": "test1234", "dataset_hash": file_hash(data_path)},
     }
     (run / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -121,6 +123,8 @@ def test_image_samples_are_sliced_by_source(tmp_path, source, slice_):
     )
     config = {
         "dataset_path": str(data_path),
+        "split": "dev",
+        "max_samples": None,
         "pinned": {"run_id": "img12345", "dataset_hash": file_hash(data_path)},
     }
     (run / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -130,3 +134,13 @@ def test_image_samples_are_sliced_by_source(tmp_path, source, slice_):
 
     assert result["calories"][slice_]["n"] == 1
     assert result["calories"][slice_]["pass_rate"] == 1.0
+
+
+def test_partial_run_is_not_scored(run_dir):
+    """t4 never ran: scoring would drop it from every denominator."""
+    predictions = (run_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+    (run_dir / "predictions.jsonl").write_text("\n".join(predictions[:3]), encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="partial: 1 of 4"):
+        main(str(run_dir))
+    assert not (run_dir / "metrics.json").exists()

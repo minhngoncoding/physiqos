@@ -17,6 +17,7 @@ import yaml
 
 from evals import metrics as m
 from evals.config import resolve
+from evals.run import load_samples
 from evals.run_id import file_hash
 
 MACROS = ("protein", "carb", "fat")
@@ -162,7 +163,21 @@ def main(run_dir: str) -> None:
         )
 
     gold_by_id = {s["id"]: s for s in read_jsonl(dataset_path)}
-    records = build_records(read_jsonl(run / "predictions.jsonl"), gold_by_id)
+    predictions = read_jsonl(run / "predictions.jsonl")
+
+    # A partial run would drop its missing samples from every denominator
+    # (README §4) and look like a full one. Compare with what the config chose.
+    expected = load_samples(dataset_path, config["split"], config["max_samples"])
+    got = {p["sample_id"] for p in predictions}
+    missing = [s["id"] for s in expected if s["id"] not in got]
+    if missing:
+        sys.exit(
+            f"Run {config['pinned']['run_id']} is partial: {len(missing)} of "
+            f"{len(expected)} samples have no prediction ({', '.join(missing[:5])}"
+            f"{', ...' if len(missing) > 5 else ''}). Re-run it complete before scoring."
+        )
+
+    records = build_records(predictions, gold_by_id)
 
     result = {
         "run_id": config["pinned"]["run_id"],

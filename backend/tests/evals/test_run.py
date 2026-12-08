@@ -5,7 +5,7 @@ import pytest
 
 from evals.llm.base import LLMResponse
 from evals.predictors.base import Predictor
-from evals.run import run_samples
+from evals.run import RunResult, read_status, run_samples, write_status
 
 MODEL = "claude-test"
 # $20 per 1M output tokens: 50_000 output tokens cost exactly $1.
@@ -53,3 +53,24 @@ def test_stops_after_exceeding_cap(tmp_path: Path):
     assert [json.loads(line)["sample_id"] for line in lines] == ["s0", "s1", "s2"]
     assert result.cost_usd == pytest.approx(3.0)
     assert result.stop_reason == "max_cost_usd"
+
+
+def test_no_status_file_means_incomplete(tmp_path: Path):
+    """Crash or Ctrl-C: the loop never returned, so nothing was written."""
+    assert read_status(tmp_path) is None
+
+
+@pytest.mark.parametrize(
+    ("result", "n_expected", "complete"),
+    [
+        (RunResult(n_done=36, cost_usd=0.54, stop_reason=None), 36, True),
+        (RunResult(n_done=20, cost_usd=1.02, stop_reason="max_cost_usd"), 36, False),
+    ],
+)
+def test_status_says_if_the_run_is_complete(tmp_path: Path, result, n_expected, complete):
+    write_status(tmp_path, result, n_expected)
+
+    status = read_status(tmp_path)
+    assert status["complete"] is complete
+    assert status["n_done"] == result.n_done
+    assert status["stop_reason"] == result.stop_reason

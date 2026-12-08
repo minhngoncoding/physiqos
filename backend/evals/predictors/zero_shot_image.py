@@ -15,8 +15,24 @@ MEDIA_TYPES = {
 }
 
 
-def load_image(path: str | Path) -> ImageInput:
-    file = resolve(Path(path))
+def check_image(image: dict) -> Path:
+    """Return the file of one dataset image, after checking it is the labeled file.
+
+    Images are not in git, so the dataset's sha256 is the only link between a
+    row and its bytes. A changed file would keep the same run id while the
+    model sees different input: fail before any API call instead.
+    """
+    file = resolve(Path(image["path"]))
+    if not file.is_file():
+        raise FileNotFoundError(f"Image not found: {image['path']}")
+    if hashlib.sha256(file.read_bytes()).hexdigest() != image["sha256"]:
+        raise ValueError(f"Image changed since labeling (sha256 mismatch): {image['path']}")
+    return file
+
+
+def load_image(image: dict) -> ImageInput:
+    """Read one dataset image (`path` relative to the repo root, plus `sha256`)."""
+    file = check_image(image)
     suffix = file.suffix.lower()
     if suffix not in MEDIA_TYPES:
         raise ValueError(f"Unsupported image type {suffix!r}: {file}")
@@ -30,7 +46,7 @@ class ZeroShotImagePredictor(Predictor):
         self.prompt_hash = hashlib.sha256(self.template.encode("utf-8")).hexdigest()[:8]
 
     def predict(self, sample: dict) -> LLMResponse:
-        images = [load_image(image["path"]) for image in sample["images"]]
+        images = [load_image(image) for image in sample["images"]]
         return self.client.complete(
             LLMRequest(
                 prompt=self.template,

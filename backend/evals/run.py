@@ -17,7 +17,7 @@ from evals.config import REPO_ROOT, RunConfig, load_config, resolve
 from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMClient, LLMResponse
 from evals.predictors.base import Predictor
-from evals.predictors.zero_shot_image import ZeroShotImagePredictor
+from evals.predictors.zero_shot_image import ZeroShotImagePredictor, check_image
 from evals.predictors.zero_shot_text import ZeroShotTextPredictor
 from evals.pricing import Prices, cost_usd, load_prices
 from evals.run_id import compute_run_id, dirty_files, file_hash, git_sha
@@ -159,6 +159,26 @@ def run_samples(
     return RunResult(n_done, total, None)
 
 
+STATUS_FILE = "status.json"
+
+
+def write_status(run_dir: Path, result: RunResult, n_expected: int) -> None:
+    """Written only when the sample loop returns: no file = crashed or killed."""
+    status = {
+        "complete": result.stop_reason is None and result.n_done == n_expected,
+        "n_done": result.n_done,
+        "n_expected": n_expected,
+        "stop_reason": result.stop_reason,
+        "cost_usd": round(result.cost_usd, 4),
+    }
+    (run_dir / STATUS_FILE).write_text(json.dumps(status, indent=2), encoding="utf-8")
+
+
+def read_status(run_dir: Path) -> dict | None:
+    path = run_dir / STATUS_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def main(config_path: str) -> None:
     config = load_config(config_path)
 
@@ -180,10 +200,20 @@ def main(config_path: str) -> None:
     run_dir = RUNS_DIR / run_id
 
     # 3. Same id = same run: point to it instead of paying for it again.
+    # Only a complete run counts. A stopped one (cost cap, crash, Ctrl-C) has
+    # the same id (max_cost_usd is not in it), so it must not pass for done.
     if run_dir.exists():
-        print(f"Run {run_id} already exists: {run_dir}")
-        print("Nothing to do. Delete that folder to run it again.")
-        return
+        status = read_status(run_dir)
+        if status and status["complete"]:
+            print(f"Run {run_id} already exists: {run_dir}")
+            print("Nothing to do. Delete that folder to run it again.")
+            return
+        why = (
+            f"stopped: {status['stop_reason']}, {status['n_done']}/{status['n_expected']} samples"
+            if status
+            else "no status.json: it crashed or was interrupted"
+        )
+        sys.exit(f"Run {run_id} exists but is incomplete ({why}).\nDelete {run_dir} to run it again.")
 
     # 4. Build everything that can fail on a typo before creating the folder.
     # The only place that knows which provider we call. The client is injected
@@ -194,6 +224,10 @@ def main(config_path: str) -> None:
     samples = load_samples(
         resolve(config.dataset_path), config.split, config.max_samples
     )
+    # Every image must be the labeled file, checked before any API call.
+    for sample in samples:
+        for image in sample.get("images", []):
+            check_image(image)
     prices = load_prices()
     if config.model not in prices:
         sys.exit(f"No price for {config.model!r} in pricing.yaml: add it first.")
@@ -224,7 +258,10 @@ def main(config_path: str) -> None:
                 run_id, sample["id"], pinned["prompt_hash"]
             ),
         )
-        print(f"{result.n_done} samples, ${result.cost_usd:.3f}")
+        write_status(run_dir, result, len(samples))
+        print(f"{result.n_done}/{len(samples)} samples, ${result.cost_usd:.3f}")
+        if result.stop_reason:
+            print(f"INCOMPLETE: stopped by {result.stop_reason}. Delete the folder to re-run.")
         print(f"→ {run_dir}")
     finally:
         get_client().flush()
