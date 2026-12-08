@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Version** | v0.1 (git tag `data-v0.1`, pending) |
+| **Version** | v0.1.2 (git tag `data-v0.1`, pending) |
 | **Status** | Draft |
 | **Files** | `text_v0.1.jsonl` (75), `image_v0.1.jsonl` (30 Nutrition5k + 20 IFPRI atlas) |
 | **Schema** | `scripts/dataset_schema.py` (`TextMeal`, `ImageMeal`) |
 | **Validation** | `python scripts/validate_dataset.py` (strict, exit 1 on any error) |
 | **Related** | [`docs/eval-spec.md`](../docs/eval-spec.md) · [`data/README.md`](README.md) |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-12-08 |
 
 ## 1. Purpose
 
@@ -117,3 +117,4 @@ Day-to-day iteration uses dev only. Test is run only for release candidates, agg
 |---|---|---|
 | v0.1 | 2026-11 | 75 text prompts, 30 Nutrition5k image samples, 20 IFPRI atlas Vietnamese meals |
 | v0.1.1 | 2026-11-30 | Atlas label fixes from the audit in §6 (`i034`, `i049`); no samples added or removed, splits unchanged |
+| v0.1.2 | 2026-12-08 | `sha256` of the file bytes for every image (images are not in git); the validator fails if a file is missing or changed. Labels, samples and splits unchanged |

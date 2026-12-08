@@ -21,7 +21,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from dataset_schema import ImageMeal, TextMeal
+from dataset_schema import ImageMeal, TextMeal, file_sha256
 from pydantic import ValidationError
 
 Sample = TextMeal | ImageMeal
@@ -30,6 +30,7 @@ MODELS: dict[str, type[TextMeal] | type[ImageMeal]] = {
     "image": ImageMeal,
 }
 DEFAULT_PATHS = [Path("data/text_v0.1.jsonl"), Path("data/image_v0.1.jsonl")]
+ROOT = Path(__file__).resolve().parents[1]  # image paths are relative to it
 
 MIN_VI_SHARE = 0.6  # week-01 spec §5.1: at least 60% Vietnamese text prompts
 
@@ -99,6 +100,18 @@ def check_file_level(samples: list[Sample], strict: bool) -> list[str]:
     for sample_id, count in ids.items():
         if count > 1:
             errors.append(f"duplicate id {sample_id} ({count} rows)")
+
+    # Image files are not in git: check each one is there and is still the
+    # exact file that was labeled.
+    for s in samples:
+        if not isinstance(s, ImageMeal):
+            continue
+        for image in s.images:
+            file = ROOT / image.path
+            if not file.is_file():
+                errors.append(f"[{s.id}] image not found: {image.path}")
+            elif file_sha256(file) != image.sha256:
+                errors.append(f"[{s.id}] image changed since labeling: {image.path}")
 
     # Language share only means something on the full text set.
     texts = [s for s in samples if isinstance(s, TextMeal)]

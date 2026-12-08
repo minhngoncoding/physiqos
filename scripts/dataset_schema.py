@@ -1,5 +1,7 @@
+import hashlib
 from datetime import date
 from enum import StrEnum
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -78,8 +80,22 @@ class TextMeal(LabeledMeal):
     input: str = Field(min_length=2)
 
 
+def file_sha256(path: Path) -> str:
+    """sha256 of the file bytes (full 64 hex chars).
+
+    Bytes, not pixels: the model is sent the file bytes as they are, so the
+    hash must describe exactly that. Re-saving a PNG with the same pixels but
+    different metadata changes the hash on purpose: what the model gets changed.
+    """
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 class ImageRef(BaseModel):
     path: str = Field(min_length=1)
+    # Images are not in git (data/raw/ is ignored): this hash is what ties a
+    # row to the exact file that was labeled. scripts/validate_dataset.py
+    # checks it against the file on disk.
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     view: Literal["overhead", "angle_45"]
     source: Literal["nutrition5k", "ifpri_atlas", "self"]
     # Id in the source dataset: Nutrition5k "dish_<id>", IFPRI atlas
