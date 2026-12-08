@@ -17,6 +17,7 @@ from evals.config import REPO_ROOT, RunConfig, load_config, resolve
 from evals.llm.anthropic_client import AnthropicClient
 from evals.llm.base import LLMClient, LLMResponse
 from evals.predictors.base import Predictor
+from evals.predictors.zero_shot_image import ZeroShotImagePredictor
 from evals.predictors.zero_shot_text import ZeroShotTextPredictor
 from evals.pricing import Prices, cost_usd, load_prices
 from evals.run_id import compute_run_id, dirty_files, file_hash, git_sha
@@ -26,6 +27,7 @@ from evals.tracing import TracedClient, init_tracing, sample_trace
 # Registry: the only place that lists valid predictor names.
 PREDICTORS: dict[str, type[Predictor]] = {
     "zero_shot_text": ZeroShotTextPredictor,
+    "zero_shot_image": ZeroShotImagePredictor,
 }
 
 RUNS_DIR = REPO_ROOT / "runs"  # gitignored
@@ -91,6 +93,17 @@ def to_line(sample: dict, response: LLMResponse) -> dict:
     }
 
 
+def trace_input(sample: dict) -> str | list[str]:
+    """What the trace shows as input: the text, or the image paths.
+
+    Never the image bytes or base64, the path is enough
+    to find the file, and keeps traces small.
+    """
+    if "input" in sample:
+        return sample["input"]
+    return [image["path"] for image in sample["images"]]
+
+
 @dataclass
 class RunResult:
     n_done: int
@@ -124,7 +137,7 @@ def run_samples(
         for i, sample in enumerate(samples, start=1):
             with trace(sample) as span:
                 if span is not None:
-                    span.update(input=sample["input"])
+                    span.update(input=trace_input(sample))
                 response = predictor.predict(sample)
                 line = to_line(sample, response)
                 if span is not None:
