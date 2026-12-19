@@ -219,6 +219,7 @@ With ~30 test samples, differences of a few points are within noise. Every headl
 How ambiguous portions are labelled in the golden set, so that scoring is deterministic:
 
 - **Reference portions.** Unquantified items use a documented Vietnamese reference portion. Example: `1 tô phở` uses the standard serving from the Vietnamese Food Composition Table or a measured reference. The source goes in `label_notes`.
+- **Bowl reference.** One `tô` (or `bát`, `bowl`) of a noodle soup or porridge is **500 g** including broth, decided 2026-12-19 because the golden set had three bowl sizes (450, 600, 700 g). Rice in a bowl and side soups keep their own measured references.
 - **Size modifiers.** `nhỏ / vừa / lớn` scale the reference portion by **0.75 / 1.0 / 1.3** **(proposed)**. "Large" maps toward the upper bound and "small" toward the lower bound.
 - **Regional default.** Portions default to Vietnamese norms. "Một tô phở" in Vietnam is not a US serving.
 - **When to ask as well as assume.** If no reasonable reference portion exists, or the item is unidentifiable, the expected output is `needs_clarification = true` together with a best estimate, scored against the sample's fallback label.
@@ -252,3 +253,4 @@ How ambiguous portions are labelled in the golden set, so that scoring is determ
 | v0.1    | 2026-12-08 | §6: image slices map to the image source: Nutrition5k (one plate) → "Image, single dish" (τ 20%), IFPRI atlas (tray of dishes) → "Image, multi-dish" (τ 25%). This also reports the Claude-assisted IFPRI labels apart (§4). Over-ask rate stays on text groups A, B. No threshold changed. |
 | v0.1    | 2026-12-19 | §3, §8: `needs_clarification` is a flag next to a best estimate, never instead of one. Reason: the v1 text baseline returned `total: null` on 3 clarifications, which scored as failures and made MAPE infinite although 2 of them asked as the gold expects. Text prompt v2 asks for the estimate first. No threshold changed. |
 | v0.1    | 2026-12-19 | §4: image sample i026 (Nutrition5k dish_1566501575) removed: the photo is a tuna salad but the dataset labels it brownies 54 g. Excluded in `select_nutrition5k.py`; its slot goes to dish_1565811000 (i051, photo checked against its label). Dataset tag data-v0.1.3. No threshold changed. |
+| v0.1    | 2026-12-19 | §8: one bowl of noodle soup or porridge = 500 g with the size modifiers (lớn 650 g). Seven text samples rescaled proportionally (t025, t042, t043, t044, t052, t058, t070); labels recomputed in code. Dataset tag data-v0.1.4. No threshold changed. |
