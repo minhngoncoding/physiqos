@@ -1,6 +1,0 @@
-dish,size,component,grams,source,status,date
-default_noodle_soup,vua,total,500,eval-spec §8 default for a bowl with no dish entry,default,2026-12-19
-pho_bo,vua,banh_pho,200,owner,estimate,2026-12-19
-pho_bo,vua,thit_bo,100,owner (raw weight),estimate,2026-12-19
-pho_bo,vua,nuoc_leo,300,owner (300 ml ≈ 300 g),estimate,2026-12-19
-pho_bo,vua,mo_bo,7,kept from the earlier label (fat in the broth),estimate,2026-12-19

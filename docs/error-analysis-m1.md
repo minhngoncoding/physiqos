@@ -17,7 +17,7 @@ Runs: text `5d8e20db` (prompt v2, dev, 54 samples), image `8cb30d52` (dev, 36 sa
 ## Patterns
 
 - Literal reading: the model rewrites what the user said, adding ingredients they did not name (t025) or shrinking an implausible amount (t072).
-- Bowls: the golden set had three bowl sizes (450, 600, 700 g) and the model assumes a large restaurant bowl (t025 600 g, t070 650 g). Fixed on the label side with a 500 g default (data-v0.1.4) and per-dish rows in `data/portion_reference.csv` (phở bò first, data-v0.1.5). The same table can feed the prompt or M2 retrieval, which would fix portion errors the density lookup cannot.
+- Bowls: the golden set had three bowl sizes (450, 600, 700 g) and the model assumes a large restaurant bowl (t025 600 g, t070 650 g). Fixed on the label side with a 500 g reference (data-v0.1.4); the prompt can state the same reference.
 - Browning read as oil: the model adds cooking fat when it sees a browned surface (i002).
 - Weights from a photo are hard for people too: two human reviewers could not tell 25 g from 90 g of broccoli by eye (i028). Trust weighed gold weights.
 - Over-portioning dominates the images: i028 pizza +45 g, i009 cheese square 3× its weighed 51 g.
