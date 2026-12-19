@@ -17,6 +17,7 @@ Runs: text `5d8e20db` (prompt v2, dev, 54 samples), image `8cb30d52` (dev, 36 sa
 | 9 | i021 | image_single | 537 | 890 | 66% | portion | Two pizza slices and a cookie, all named right, densities within 10%. Every item over-portioned: 105→160, 47→90, 27→40 g (179 → 290 g, +62%). The cleanest image portion miss. |
 | 10 | i043 | image_multi | 424 | 677 | 60% | portion | IFPRI meal 217, size S. Total weight 325 → 660 g: rice 94→150, fish 98→130, potato 46→100, pumpkin soup 87→250 g. The photo carries a smiley sticker as a size reference, and the atlas shoots each meal at S/M/L; the model ignores the scale cue. Nước mắm bowl visible but not in gold (+25 kcal, ignored). |
 | 11 | i010 | image_single | 189 | 275 | 46% | density, portion, assumed-fat | Scrambled eggs nearly right (116→120 g). Charred broccoli: 49→90 g and 35→83 kcal/100 g because the model added roasting oil the gold does not have; second case of browning read as oil after i002. |
+| 12 | i034 | image_multi | 1393 | 800 | 43% | portion | IFPRI meal 55, size XL: the first under-estimate. Every dish short: rice 311→200, thịt kho 152→100, miến xào ~142→120, canh ~402→300 g. |
 
 ## Patterns
 
@@ -24,6 +25,6 @@ Runs: text `5d8e20db` (prompt v2, dev, 54 samples), image `8cb30d52` (dev, 36 sa
 - Bowls: the golden set had three bowl sizes (450, 600, 700 g) and the model assumes a large restaurant bowl (t025 600 g, t070 650 g). Fixed on the label side with a 500 g reference (data-v0.1.4); the prompt can state the same reference.
 - Browning read as oil (`assumed-fat`): the model adds cooking fat when it sees a browned or charred surface (i002, i010, the broccoli in i028).
 - Weights from a photo are hard for people too: two human reviewers could not tell 25 g from 90 g of broccoli by eye (i028). Trust weighed gold weights.
-- Over-portioning dominates the images: i028 pizza +45 g, i009 cheese square 3× its weighed 51 g., i021 every item (+62% total weight with densities right). Multi-dish trays too: i043 doubles the total weight despite a size reference in the photo.
+- Portions regress to one typical serving. Across the IFPRI dev trays (c592dd61) gold rises with size while predictions stay near 660–800 kcal: S 464→660 (×1.42), M 589→786 (×1.33), L 923→802 (×0.87), XL 1123→779 (×0.69). Small plates come out high (i021 +62% weight, i043 ×2) and large ones low (i034). The model does not use the size reference in the photo. This is the biggest image miss and the one retrieval cannot fix.
 - Nutrition5k has at least one entry error: `caesar dressing` is listed at 0.441 kcal/g, a copy of the `caesar salad` row (other dressings 4.6–6.8 kcal/g). It is used by 53 cafe-1 dishes, none in the golden set (swept 2026-12-19), so no gold changes. Check this row before adding Nutrition5k dishes in v0.2.
 - Nutrition5k can pair a photo with another capture's label (i026). Look at the photo of every large image miss before trusting its gold.
