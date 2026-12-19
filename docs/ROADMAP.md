@@ -60,6 +60,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 - Hybrid retrieval (BM25 + embeddings, reciprocal rank fusion) with reranking
 - Pipeline `decompose → retrieve → rerank → compute` behind `POST /ai/estimate`
 - Ablation: baseline vs. RAG vs. RAG + rerank on the same eval set
+- `assumptions` in the output schema: the model states what it assumed (cooking fat, portion basis, dish variant), so error analysis counts them and the UI can show them for correction (from the M1 error analysis: `assumed-fat` and bowl-size misses)
 - _Product:_ authentication, nutrition logging UI
 
 **Exit criteria**
