@@ -18,12 +18,20 @@ Runs: text `5d8e20db` (prompt v2, dev, 54 samples), image `8cb30d52` (dev, 36 sa
 | 10 | i043 | image_multi | 424 | 677 | 60% | portion | IFPRI meal 217, size S. Total weight 325 → 660 g: rice 94→150, fish 98→130, potato 46→100, pumpkin soup 87→250 g. The photo carries a smiley sticker as a size reference, and the atlas shoots each meal at S/M/L; the model ignores the scale cue. Nước mắm bowl visible but not in gold (+25 kcal, ignored). |
 | 11 | i010 | image_single | 189 | 275 | 46% | density, portion, assumed-fat | Scrambled eggs nearly right (116→120 g). Charred broccoli: 49→90 g and 35→83 kcal/100 g because the model added roasting oil the gold does not have; second case of browning read as oil after i002. |
 | 12 | i034 | image_multi | 1393 | 800 | 43% | portion | IFPRI meal 55, size XL: the first under-estimate. Every dish short: rice 311→200, thịt kho 152→100, miến xào ~142→120, canh ~402→300 g. |
+| 13 | i004 | image_single | 752 | 432 | 43% | portion | Almonds weighed 116 g, model 60 g; apple and salad close. A dense item (578 kcal/100 g) under-portioned dominates the miss. |
+| 14 | t006 | A | 171 | 99 | 42% | label | "180g đậu hũ non": weight exact; the model used silken tofu (55 kcal/100 g) as written, the gold used pressed đậu phụ (VN 3025, 95) because the VN table has no silken tofu. Gold fixed to USDA silken soft (174292) in data-v0.1.5; the model now matches (99 kcal). |
+| 15 | i036 | image_multi | 559 | 789 | 41% | portion, density, missed-item | IFPRI meal 93, size M. Rice 128→180 g, beef stew ~131→200 g, sour soup ~218→250 g; fried coated chicken read as grilled (289→190 kcal/100 g); the carp in the canh chua is missed; a nước mắm bowl is added. |
+| 16 | t056 | C | 449 | 620 | 38% | portion, density | "4 miếng sườn non chiên": gold 72 g edible raw meat + 6 g oil, model 120 g at 300 kcal/100 g fried. Meat per piece 18 g (gold, bone removed) vs 30 g. |
+| 17 | i020 | image_single | 247 | 340 | 38% | density, assumed-fat | Eggs 134→150 g; Brussels sprouts 93→100 g but 43→90 kcal/100 g: roasting oil added (gold has 1 g olive oil). Third browning-as-oil case. |
+| 18 | t054 | C | 938 | 1290 | 38% | portion | Burger 175→270 g; 2 KFC pieces 167 g edible (bone removed) → 260 g. Same densities, so the model counts a bigger burger and likely the bone weight. |
+| 19 | i039 | image_multi | 555 | 759 | 37% | portion, wrong-food | IFPRI meal 147, size S. Duck with bamboo shoots read as pork rib soup; bitter melon read as broccoli; rice 94→180 g. |
+| 20 | i015 | image_single | 245 | 335 | 37% | portion | Pilaf 82→160 g; corn on the cob right (108→110 g). |
 
 ## Patterns
 
 - Literal reading: the model rewrites what the user said, adding ingredients they did not name (t025) or shrinking an implausible amount (t072).
 - Bowls: the golden set had three bowl sizes (450, 600, 700 g) and the model assumes a large restaurant bowl (t025 600 g, t070 650 g). Fixed on the label side with a 500 g reference (data-v0.1.4); the prompt can state the same reference.
-- Browning read as oil (`assumed-fat`): the model adds cooking fat when it sees a browned or charred surface (i002, i010, the broccoli in i028).
+- Browning read as oil (`assumed-fat`): the model adds cooking fat when it sees a browned or charred surface (i002, i010, i020, the broccoli in i028).
 - Weights from a photo are hard for people too: two human reviewers could not tell 25 g from 90 g of broccoli by eye (i028). Trust weighed gold weights.
 - Portions regress to one typical serving. Across the IFPRI dev trays (c592dd61) gold rises with size while predictions stay near 660–800 kcal: S 464→660 (×1.42), M 589→786 (×1.33), L 923→802 (×0.87), XL 1123→779 (×0.69). Small plates come out high (i021 +62% weight, i043 ×2) and large ones low (i034). The model does not use the size reference in the photo. This is the biggest image miss and the one retrieval cannot fix.
 - Nutrition5k has at least one entry error: `caesar dressing` is listed at 0.441 kcal/g, a copy of the `caesar salad` row (other dressings 4.6–6.8 kcal/g). It is used by 53 cafe-1 dishes, none in the golden set (swept 2026-12-19), so no gold changes. Check this row before adding Nutrition5k dishes in v0.2.
