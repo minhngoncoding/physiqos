@@ -118,3 +118,4 @@ Day-to-day iteration uses dev only. Test is run only for release candidates, agg
 | v0.1 | 2026-11 | 75 text prompts, 30 Nutrition5k image samples, 20 IFPRI atlas Vietnamese meals |
 | v0.1.1 | 2026-11-30 | Atlas label fixes from the audit in §6 (`i034`, `i049`); no samples added or removed, splits unchanged |
 | v0.1.2 | 2026-12-08 | `sha256` of the file bytes for every image (images are not in git); the validator fails if a file is missing or changed. Labels, samples and splits unchanged |
+| v0.1.3 | 2026-12-19 | Image sample `i026` removed: Nutrition5k dish_1566501575 shows a tuna salad but is labelled brownies 54 g. Its slot goes to dish_1565811000 (`i051`, chicken + raw spinach, photo checked against the label), same kcal bin and split (dev). See `docs/error-analysis-m1.md` |
