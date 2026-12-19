@@ -1,6 +1,6 @@
 # M1 error analysis: 20 worst kcal misses
 
-Runs: text `5d8e20db` (prompt v2, dev, 54 samples), image `8cb30d52` (dev, 36 samples). Ranked by kcal APE over the 83 samples with gold ≥ 50 kcal. Gold food names and weights are trusted (owner decision, 2026-12-19); a gold value is tagged `label` only when the dataset itself shows an entry error. Feeds `baseline-report.md` (#4) and sets what M2 retrieval must fix (#5).
+Runs: text `5d8e20db` (prompt v2, dev, 54 samples), image `8cb30d52` (dev, 36 samples), re-run as `c592dd61` on data-v0.1.3 (i026 out, i051 in). Image rows 2–4 were analysed on 8cb30d52; the same misses recur in c592dd61 (APE i002 166%, i028 104%, i009 89%), but the exact numbers move between runs, so the reproducibility check (#6) matters before reading small differences. Ranked by kcal APE over the 83 samples with gold ≥ 50 kcal. Gold food names and weights are trusted (owner decision, 2026-12-19); a gold value is tagged `label` only when the dataset itself shows an entry error. Feeds `baseline-report.md` (#4) and sets what M2 retrieval must fix (#5).
 
 **Cause tags:** `portion` wrong weight · `wrong-food` wrong dish or ingredients · `extra-item` item not on the plate · `missed-item` item left out · `hidden-cal` oil, sauce, dressing · `density` right food and weight, wrong kcal/100 g · `clarify` asked when it should not, or the reverse · `label` the gold itself is doubtful.
 
