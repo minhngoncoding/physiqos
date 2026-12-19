@@ -66,7 +66,7 @@ One JSON object per meal. The schema in code is `NutritionEstimate` (`backend/ap
 | Field                 | Meaning                                                                                                                                                  |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `is_food`             | `false` for non-food input. Then `items` is empty and `total` is all zeros. Distinguishes "not food" from genuinely ~0 kcal foods (water, black coffee). |
-| `needs_clarification` | `true` when the input is too ambiguous to estimate responsibly. `clarification_question` holds the question for the user.                                |
+| `needs_clarification` | `true` when the user should confirm the input. A flag, never a refusal: `items` and `total` still hold the best estimate, and `clarification_question` holds the question. A food answer with no `total` scores as a failure. |
 | `confidence`          | Meal-level score in [0, 1]. Per-item `confidence` is optional in v0.1.                                                                                   |
 | `items[].weight`      | Estimated portion in grams. **Required**: it separates _wrong food_ errors from _wrong portion_ errors, and the RAG pipeline (W3–W4) depends on it.     |
 | `total`               | Sum of items. Must equal the item sum within rounding (validated by the harness).                                                                        |
@@ -221,7 +221,7 @@ How ambiguous portions are labelled in the golden set, so that scoring is determ
 - **Reference portions.** Unquantified items use a documented Vietnamese reference portion. Example: `1 tô phở` uses the standard serving from the Vietnamese Food Composition Table or a measured reference. The source goes in `label_notes`.
 - **Size modifiers.** `nhỏ / vừa / lớn` scale the reference portion by **0.75 / 1.0 / 1.3** **(proposed)**. "Large" maps toward the upper bound and "small" toward the lower bound.
 - **Regional default.** Portions default to Vietnamese norms. "Một tô phở" in Vietnam is not a US serving.
-- **When to ask instead of assume.** If no reasonable reference portion exists, or the item is unidentifiable, the expected output is `needs_clarification = true`.
+- **When to ask as well as assume.** If no reasonable reference portion exists, or the item is unidentifiable, the expected output is `needs_clarification = true` together with a best estimate, scored against the sample's fallback label.
 - **Personalization is out of eval scope.** Using a user's history (e.g. "their usual bowl") is a product feature. Golden-set scoring must not depend on user history.
 
 ## 9. Future work
@@ -250,3 +250,4 @@ How ambiguous portions are labelled in the golden set, so that scoring is determ
 | v0.1    | 2026-11-26 | §4: IFPRI atlas labels: database entries chosen by Claude, values computed in code from atlas weights; reported separately. No threshold changed.                                                                                                                         |
 | v0.1    | 2026-12-02 | §3.2: field names follow the code schema `NutritionEstimate`: `grams` → `weight`, per-item values nested under `nutrients`, `kcal/protein_g/carbs_g/fat_g` → `calories/protein/carb/fat` (same names as the gold labels). Units unchanged. No threshold changed. |
 | v0.1    | 2026-12-08 | §6: image slices map to the image source: Nutrition5k (one plate) → "Image, single dish" (τ 20%), IFPRI atlas (tray of dishes) → "Image, multi-dish" (τ 25%). This also reports the Claude-assisted IFPRI labels apart (§4). Over-ask rate stays on text groups A, B. No threshold changed. |
+| v0.1    | 2026-12-19 | §3, §8: `needs_clarification` is a flag next to a best estimate, never instead of one. Reason: the v1 text baseline returned `total: null` on 3 clarifications, which scored as failures and made MAPE infinite although 2 of them asked as the gold expects. Text prompt v2 asks for the estimate first. No threshold changed. |
