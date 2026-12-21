@@ -89,6 +89,9 @@ def test_score_writes_metrics_json(run_dir):
     assert calories["n"] == 2
     assert calories["n_failed"] == 1
     assert calories["pass_rate"] == pytest.approx(1 / 2)  # the failure is a fail
+    # one pass, one fail: resamples give 0, 1/2 or 1, so the 95% CI spans [0, 1]
+    assert calories["pass_rate_ci95"] == [0.0, 1.0]
+    assert result["calories"]["B"]["pass_rate_ci95"] is None  # empty slice
     assert calories["mspe"] == pytest.approx(0.05)  # failure left out of bias
     assert calories["mae_g"]["protein"] == pytest.approx(2.0)
     assert result["calories"]["B"]["n"] == 0

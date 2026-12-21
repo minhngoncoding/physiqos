@@ -97,6 +97,12 @@ def passed(r: Record) -> bool:
     return m.passes(*r.pair("calories"), m.TOLERANCE[r.group])
 
 
+def share(flags: list[bool]) -> float | None:
+    """Fraction of True flags. Pass rate is bootstrapped over per-sample flags,
+    not (y, y_hat) pairs, because each sample carries its own group's τ."""
+    return sum(flags) / len(flags) if flags else None
+
+
 def calorie_block(records: list[Record]) -> dict:
     """§5.1–5.3 for one slice. Each sample uses its own group's tolerance."""
     pairs = [r.pair("calories") for r in records]
@@ -109,7 +115,8 @@ def calorie_block(records: list[Record]) -> dict:
         "mape": m.mape(pairs),
         "mspe": m.mspe(pairs),
         "mspe_ci95": m.bootstrap_ci(pairs, m.mspe),
-        "pass_rate": sum(pass_flags) / len(pass_flags) if pass_flags else None,
+        "pass_rate": share(pass_flags),
+        "pass_rate_ci95": m.bootstrap_ci(pass_flags, share),
         "mae_g": {macro: m.mae([r.pair(macro) for r in records]) for macro in MACROS},
     }
 
