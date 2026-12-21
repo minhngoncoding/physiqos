@@ -214,6 +214,22 @@ If test samples are inspected or used for tuning, they are **burned**: moved to 
 
 With ~30 test samples, differences of a few points are within noise. Every headline metric is reported with a **bootstrap 95% confidence interval**. A change counts as an improvement only when the intervals support it.
 
+### 7.5 Run-to-run noise
+
+Opus 5.5 has no temperature control, so the same config does not return the same predictions twice. A run is **reproduced** when re-running its config gives the same run id and every slice's kcal MdAPE falls inside the original run's 95% bootstrap CI. Both runs are scored against the same gold.
+
+Measured once (2026-12-21): text run `5d8e20db` (prompt v2, dev, data `60b92e89`) re-run from its config at its commit in a clean worktree. Same run id; 30 of 54 samples returned the identical kcal total; largest change t072 650 → 325 kcal.
+
+| Slice | n | MdAPE original [95% CI] | MdAPE re-run | Pass original → re-run |
+| ----- | -- | ----------------------- | ------------ | ---------------------- |
+| all   | 47 | 10.1% [8.3, 14.4]       | 10.3%        | 72.3% → 63.8%          |
+| A     | 17 | 9.2% [4.7, 12.8]        | 9.2%         | 76.5% → 70.6%          |
+| B     | 12 | 8.3% [1.7, 22.4]        | 8.3%         | 75.0% → 75.0%          |
+| C     | 15 | 14.4% [10.3, 20.3]      | 17.1%        | 66.7% → 53.3%          |
+| D     | 3  | 9.9% [0.4, 67.4]        | 27.9%        | 66.7% → 33.3%          |
+
+Every re-run MdAPE is inside the original CI, so the run reproduces. Pass rate moved by 4 of 47 samples overall: on the text dev split, a pass-rate change under ~10 points between two single runs is noise. Image runs have not been repeated yet.
+
 ## 8. Ambiguity policy
 
 How ambiguous portions are labelled in the golden set, so that scoring is deterministic:
@@ -255,3 +271,4 @@ How ambiguous portions are labelled in the golden set, so that scoring is determ
 | v0.1    | 2026-12-19 | §4: image sample i026 (Nutrition5k dish_1566501575) removed: the photo is a tuna salad but the dataset labels it brownies 54 g. Excluded in `select_nutrition5k.py`; its slot goes to dish_1565811000 (i051, photo checked against its label). Dataset tag data-v0.1.3. No threshold changed. |
 | v0.1    | 2026-12-19 | §8: one bowl of noodle soup or porridge = 500 g with the size modifiers (lớn 650 g). Seven text samples rescaled proportionally (t025, t042, t043, t044, t052, t058, t070); labels recomputed in code. Dataset tag data-v0.1.4. No threshold changed. |
 | v0.1    | 2026-12-19 | §4: t006 "180g đậu hũ non" relabelled from pressed tofu (VN 3025, 95 kcal/100 g) to USDA silken tofu soft (174292, 55), since the VN table has no silken tofu. Dataset tag data-v0.1.5. No threshold changed. |
+| v0.1    | 2026-12-21 | §7.5 added: what "reproduced" means (same run id, every slice's MdAPE inside the original 95% CI) and the measured run-to-run noise of text run `5d8e20db`. No threshold changed. |
