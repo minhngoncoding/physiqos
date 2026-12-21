@@ -126,6 +126,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 - Prompt registry; user feedback linked to traces
 - Capture differences between AI estimates and user corrections → review queue → eval set v0.2
 - Drift monitoring by food category
+- Adaptive TDEE: weekly target update from logged intake and the weight trend, replacing the M1 formula estimate after 14 logged days
 - Curated exercise cue library, every cue with a cited source (input to M6)
 
 **Exit criteria**
