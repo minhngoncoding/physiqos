@@ -1,6 +1,6 @@
 # PhysiqOS Roadmap
 
-> **Last updated:** 2026-11-27 · **Current milestone:** M1 Evaluation foundation
+> **Last updated:** 2026-12-16 (re-planned after M1 slipped) · **Current milestone:** M1 Evaluation foundation
 
 PhysiqOS is developed as a production LLM system. Every milestone has measurable exit criteria and ships a written artifact (report, design doc or dashboard), linked here once complete. Changes to prompts, models or retrieval are evaluated against the golden set defined in [`eval-spec.md`](eval-spec.md) before merge.
 
@@ -12,21 +12,21 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 | Milestone                                                                        | Target date | Status | Key deliverable                               |
 | -------------------------------------------------------------------------------- | ----------- | ------ | --------------------------------------------- |
-| [M1 · Evaluation foundation](#m1--evaluation-foundation)                         | 2026-12-06  | 🚧     | Baseline eval report                          |
-| [M2 · Retrieval-augmented estimation](#m2--retrieval-augmented-estimation)       | 2026-12-15  | ⏳     | Ablation report                               |
-| [M3 · Production on AWS](#m3--production-on-aws)                                 | 2026-12-20  | ⏳     | Architecture diagram, CI with eval gate       |
-| [M4 · Tool-calling agent v0](#m4--tool-calling-agent-v0)                         | 2026-12-27  | ⏳     | Agent eval v0, hand-written vs. LangGraph     |
-| [M5 · Launch & data flywheel](#m5--launch--data-flywheel)                        | 2027-01-03  | ⏳     | Public web app, eval set v0.2                 |
-| [M6 · Coach agent & plan generation](#m6--coach-agent--plan-generation)          | 2027-01-17  | ⏳     | Agent eval & red-team report                  |
-| [M7 · Model gateway & cost optimization](#m7--model-gateway--cost-optimization)  | 2027-01-24  | ⏳     | Cost & latency dashboard, Pareto curve        |
-| [M8 · Operations & v1.0](#m8--operations--v10)                                   | 2027-01-31  | ⏳     | Runbook, postmortem, case study               |
-| [Stretch · Self-hosted distilled model](#stretch--self-hosted-distilled-model)   | 2027-02-14  | ⏳     | Distillation & serving report                 |
+| [M1 · Evaluation foundation](#m1--evaluation-foundation)                         | 2026-12-22  | 🚧     | Baseline eval report                          |
+| [M2 · Retrieval-augmented estimation](#m2--retrieval-augmented-estimation)       | 2027-01-05  | ⏳     | Ablation report                               |
+| [M3 · Production on AWS](#m3--production-on-aws)                                 | 2027-01-12  | ⏳     | Architecture diagram, CI with eval gate       |
+| [M4 · Tool-calling agent v0](#m4--tool-calling-agent-v0)                         | 2027-01-19  | ⏳     | Agent eval v0, hand-written vs. LangGraph     |
+| [M5 · Launch & data flywheel](#m5--launch--data-flywheel)                        | 2027-01-31  | ⏳     | Public web app, eval set v0.2                 |
+| [M6 · Coach agent & plan generation](#m6--coach-agent--plan-generation)          | 2027-02-10  | ⏳     | Agent eval & red-team report                  |
+| [M7 · Model gateway & cost optimization](#m7--model-gateway--cost-optimization)  | 2027-02-17  | ⏳     | Cost & latency dashboard, Pareto curve        |
+| [M8 · Operations & v1.0](#m8--operations--v10)                                   | 2027-02-28  | ⏳     | Runbook, postmortem, case study               |
+| [Stretch · Self-hosted distilled model](#stretch--self-hosted-distilled-model)   | 2027-03-14  | ⏳     | Distillation & serving report                 |
 
 ## Milestones
 
 ### M1 · Evaluation foundation
 
-**Target:** 2026-12-06 · **Status:** 🚧 In progress
+**Target:** 2026-12-22 · **Status:** 🚧 In progress
 
 **Goal:** Build a versioned golden dataset and a reproducible, traced eval harness before any pipeline, so every later change is measured rather than eyeballed.
 
@@ -46,11 +46,11 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 - Every model call in an eval run is visible as a trace linked to its run id
 - Baseline reported per slice with 95% bootstrap confidence intervals
 
-**Artifacts:** Datacard · Baseline eval report
+**Artifacts:** [Datacard](../data/DATACARD.md) · [Baseline eval report](baseline-report.md)
 
 ### M2 · Retrieval-augmented estimation
 
-**Target:** 2026-12-15 · **Status:** ⏳ Planned
+**Target:** 2027-01-05 · **Status:** ⏳ Planned
 
 **Goal:** Ground nutrition values in food databases instead of model memory. The LLM decomposes the meal, retrieval looks up each item, code does the arithmetic.
 
@@ -60,6 +60,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 - Hybrid retrieval (BM25 + embeddings, reciprocal rank fusion) with reranking
 - Pipeline `decompose → retrieve → rerank → compute` behind `POST /ai/estimate`
 - Ablation: baseline vs. RAG vs. RAG + rerank on the same eval set
+- `assumptions` in the output schema: the model states what it assumed (cooking fat, portion basis, dish variant), so error analysis counts them and the UI can show them for correction (from the M1 error analysis: `assumed-fat` and bowl-size misses)
 - _Product:_ authentication, nutrition logging UI
 
 **Exit criteria**
@@ -72,7 +73,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### M3 · Production on AWS
 
-**Target:** 2026-12-20 · **Status:** ⏳ Planned
+**Target:** 2027-01-12 · **Status:** ⏳ Planned
 
 **Goal:** Get the estimation pipeline running in the cloud early, behind a delivery pipeline that blocks quality regressions. Start minimal and harden in later milestones.
 
@@ -92,7 +93,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### M4 · Tool-calling agent v0
 
-**Target:** 2026-12-27 · **Status:** ⏳ Planned
+**Target:** 2027-01-19 · **Status:** ⏳ Planned
 
 **Goal:** Turn the estimation pipeline into tools an agent can call, and measure whether it calls the right one. Build the loop by hand first, then rebuild it in LangGraph to see exactly what the framework adds.
 
@@ -115,7 +116,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### M5 · Launch & data flywheel
 
-**Target:** 2027-01-03 · **Status:** ⏳ Planned
+**Target:** 2027-01-31 · **Status:** ⏳ Planned
 
 **Goal:** Put the product in front of real users and turn their corrections into evaluation data.
 
@@ -137,7 +138,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### M6 · Coach agent & plan generation
 
-**Target:** 2027-01-17 · **Status:** ⏳ Planned
+**Target:** 2027-02-10 · **Status:** ⏳ Planned
 
 **Goal:** An AI coach that gives grounded, personalized technique advice and generates safe training plans.
 
@@ -159,7 +160,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### M7 · Model gateway & cost optimization
 
-**Target:** 2027-01-24 (gateway and load testing by 2027-01-10) · **Status:** ⏳ Planned
+**Target:** 2027-02-17 (gateway and load testing by 2027-02-12) · **Status:** ⏳ Planned
 
 **Goal:** Keep the product working when a model provider is slow or down, know the system's cost and latency under load, then lower unit cost without losing quality.
 
@@ -182,7 +183,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### M8 · Operations & v1.0
 
-**Target:** 2027-01-31 · **Status:** ⏳ Planned
+**Target:** 2027-02-28 · **Status:** ⏳ Planned
 
 **Goal:** Run the system like a production service and publish the results.
 
@@ -202,7 +203,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ### Stretch · Self-hosted distilled model
 
-**Target:** 2027-02-14 · **Status:** ⏳ Planned (only after v1.0)
+**Target:** 2027-03-14 · **Status:** ⏳ Planned (only after v1.0)
 
 **Goal:** Learn the fine-tuning and self-hosting path end to end, and compare it with the API pipeline on the same eval set.
 
