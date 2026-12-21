@@ -228,7 +228,17 @@ Measured once (2026-12-21): text run `5d8e20db` (prompt v2, dev, data `60b92e89`
 | C     | 15 | 14.4% [10.3, 20.3]      | 17.1%        | 66.7% → 53.3%          |
 | D     | 3  | 9.9% [0.4, 67.4]        | 27.9%        | 66.7% → 33.3%          |
 
-Every re-run MdAPE is inside the original CI, so the run reproduces. Pass rate moved by 4 of 47 samples overall: on the text dev split, a pass-rate change under ~10 points between two single runs is noise. Image runs have not been repeated yet.
+Every re-run MdAPE is inside the original CI, so the run reproduces. Pass rate moved by 4 of 47 samples overall: on the text dev split, a pass-rate change under ~10 points between two single runs is noise.
+
+Image run `c592dd61` (prompt v1, dev, data `e4feca80`) re-run the same way at its commit, 2026-12-21. Same run id; 4 of 36 samples returned the identical kcal total; largest change i021 890 → 980 kcal.
+
+| Slice        | n  | MdAPE original [95% CI] | MdAPE re-run | Pass original → re-run |
+| ------------ | -- | ----------------------- | ------------ | ---------------------- |
+| all          | 36 | 27.2% [21.8, 36.4]      | 26.7%        | 36.1% → 33.3%          |
+| image_single | 22 | 24.4% [17.2, 37.2]      | 24.0%        | 36.4% → 31.8%          |
+| image_multi  | 14 | 31.4% [21.8, 36.7]      | 29.7%        | 35.7% → 35.7%          |
+
+Every re-run MdAPE is inside the original CI, so the image run reproduces too.
 
 ## 8. Ambiguity policy
 
