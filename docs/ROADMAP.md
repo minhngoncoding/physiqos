@@ -10,17 +10,17 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 
 ## Overview
 
-| Milestone                                                                        | Target date | Status | Key deliverable                               |
-| -------------------------------------------------------------------------------- | ----------- | ------ | --------------------------------------------- |
-| [M1 · Evaluation foundation](#m1--evaluation-foundation)                         | 2026-12-22  | ✅     | Baseline eval report                          |
-| [M2 · Retrieval-augmented estimation](#m2--retrieval-augmented-estimation)       | 2027-01-05  | ⏳     | Ablation report                               |
-| [M3 · Production on AWS](#m3--production-on-aws)                                 | 2027-01-12  | ⏳     | Architecture diagram, CI with eval gate       |
-| [M4 · Tool-calling agent v0](#m4--tool-calling-agent-v0)                         | 2027-01-19  | ⏳     | Agent eval v0, hand-written vs. LangGraph     |
-| [M5 · Launch & data flywheel](#m5--launch--data-flywheel)                        | 2027-01-31  | ⏳     | Public web app, eval set v0.2                 |
-| [M6 · Coach agent & plan generation](#m6--coach-agent--plan-generation)          | 2027-02-10  | ⏳     | Agent eval & red-team report                  |
-| [M7 · Model gateway & cost optimization](#m7--model-gateway--cost-optimization)  | 2027-02-17  | ⏳     | Cost & latency dashboard, Pareto curve        |
-| [M8 · Operations & v1.0](#m8--operations--v10)                                   | 2027-02-28  | ⏳     | Runbook, postmortem, case study               |
-| [Stretch · Self-hosted distilled model](#stretch--self-hosted-distilled-model)   | 2027-03-14  | ⏳     | Distillation & serving report                 |
+| Milestone                                                                       | Target date | Status | Key deliverable                           |
+| ------------------------------------------------------------------------------- | ----------- | ------ | ----------------------------------------- |
+| [M1 · Evaluation foundation](#m1--evaluation-foundation)                        | 2026-12-22  | ✅     | Baseline eval report                      |
+| [M2 · Retrieval-augmented estimation](#m2--retrieval-augmented-estimation)      | 2027-01-05  | ⏳     | Ablation report                           |
+| [M3 · Production on AWS](#m3--production-on-aws)                                | 2027-01-12  | ⏳     | Architecture diagram, CI with eval gate   |
+| [M4 · Tool-calling agent v0](#m4--tool-calling-agent-v0)                        | 2027-01-19  | ⏳     | Agent eval v0, hand-written vs. LangGraph |
+| [M5 · Launch & data flywheel](#m5--launch--data-flywheel)                       | 2027-01-31  | ⏳     | Public web app, eval set v0.2             |
+| [M6 · Coach agent & plan generation](#m6--coach-agent--plan-generation)         | 2027-02-10  | ⏳     | Agent eval & red-team report              |
+| [M7 · Model gateway & cost optimization](#m7--model-gateway--cost-optimization) | 2027-02-17  | ⏳     | Cost & latency dashboard, Pareto curve    |
+| [M8 · Operations & v1.0](#m8--operations--v10)                                  | 2027-02-28  | ⏳     | Runbook, postmortem, case study           |
+| [Stretch · Self-hosted distilled model](#stretch--self-hosted-distilled-model)  | 2027-03-14  | ⏳     | Distillation & serving report             |
 
 ## Milestones
 
