@@ -46,7 +46,7 @@ The plan follows a "production early" order: tracing from the first eval run, a 
 - Every model call in an eval run is visible as a trace linked to its run id
 - Baseline reported per slice with 95% bootstrap confidence intervals
 
-**Artifacts:** Datacard · Baseline eval report
+**Artifacts:** [Datacard](../data/DATACARD.md) · [Baseline eval report](baseline-report.md)
 
 ### M2 · Retrieval-augmented estimation
 
