@@ -27,127 +27,23 @@ Raw downloads and the cache are git-ignored, see data/README.md.
 import argparse
 import json
 import re
-import shutil
-import subprocess
 import sys
-import unicodedata
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parent.parent
+# The parsers live in the backend package so the ETL reads the databases the same way.
+# app.foods.sources is standard library only, so this script still runs with plain python.
+sys.path.insert(0, str(ROOT / "backend"))
+from app.foods.sources import extract, fold, parse_vn_pdf
+
+DATA_DIR = ROOT / "data"
 CACHE = DATA_DIR / ".cache" / "food_index.json"
 VN_PDF = DATA_DIR / "raw" / "vn_fct" / "VTN_FCT_2007.pdf"
-
-SOURCE_BY_DATATYPE = {
-    "SR Legacy": "usda_sr_legacy",
-    "Foundation": "usda_foundation",
-    "Survey (FNDDS)": "usda_fndds",
-}
-
-# USDA nutrient numbers. Energy: 208 is "Energy (kcal)"; many Foundation foods
-# only report the Atwater variants, so fall back to Specific (958), then General (957).
-# Never use 268, which is Energy in kJ.
-ENERGY_NUMBERS = ["208", "958", "957"]
-MACRO_NUMBERS = {"protein": "203", "carb": "205", "fat": "204"}
 
 
 def database_files() -> list[Path]:
     files = sorted(DATA_DIR.glob("FoodData_Central_*.json"))
     return files + ([VN_PDF] if VN_PDF.exists() else [])
-
-
-# --- Vietnamese food composition table (PDF) --------------------------------
-
-# Food names in the PDF use the legacy TCVN3 (ABC) font encoding, e.g.
-# "Ng« b¾p t−¬i" = "Ngô bắp tươi". Map those glyphs back to Unicode.
-_TCVN3 = dict(
-    zip(
-        "¸µ¶·¹¨¾»¼½Æ©ÊÇÈÉËÐÌÎÏÑªÕÒÓÔÖÝ×ØÜÞãßáâä«èåæçé¬íêëìîóïñòô­øõö÷ùýúûüþ®¡¢£¤¥¦§",
-        "áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđĂÂÊÔƠƯĐ",
-    )
-)
-_TCVN3.update({"−": "ư", "μ": "à"})  # how pdftotext renders the ư / à glyphs
-
-_NUM = r"([\d.]+|-)"
-_VN_PATTERNS = {
-    "calories": rf"Năng lượng \(Energy ?\)\s+KCal\s+{_NUM}",
-    "protein": rf"^\s*Protein\s+g\s+{_NUM}",
-    "carb": rf"Glucid \(Carbohydrate\)\s+g\s+{_NUM}",
-    "fat": rf"Lipid \(Fat\)\s+g\s+{_NUM}",
-}
-
-
-def _from_tcvn3(text: str) -> str:
-    return "".join(_TCVN3.get(c, c) for c in text)
-
-
-def parse_vn_pdf(path: Path) -> list[dict]:
-    if shutil.which("pdftotext") is None:
-        print("warning: pdftotext not installed (poppler), skipping the Vietnamese table", file=sys.stderr)
-        return []
-    text = subprocess.run(
-        ["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True
-    ).stdout
-    foods = []
-    # One food per page; each page starts with "Tên thực phẩm (Vietnamese):" (TCVN3-encoded).
-    for block in re.split(r"(?=T\S*n th\S*c ph\S*m \(Vietnamese\):)", text)[1:]:
-        vn = re.search(r"\(Vietnamese\):\s+(.+?)\s{2,}STT:", block)
-        en = re.search(r"\(English\):\s+(.+?)\s{2,}M\S* s\S*:\s*(\d+)", block)
-        waste = re.search(r"\(%\):\s*([\d.]+)", block)
-        if not (vn and en):
-            continue
-        per_100g = {}
-        for name, pattern in _VN_PATTERNS.items():
-            m = re.search(pattern, block, re.MULTILINE)
-            per_100g[name] = float(m.group(1)) if m and m.group(1) != "-" else None
-        name_en = en.group(1).strip(" -")
-        foods.append(
-            {
-                "fdc_id": en.group(2),  # "Mã số" in the table
-                "source": "vn_fct",
-                "name": _from_tcvn3(vn.group(1).strip()),
-                "name_en": name_en,
-                "waste_pct": float(waste.group(1)) if waste else None,
-                "per_100g": per_100g,
-                "portions": [],
-            }
-        )
-    return foods
-
-
-def fold(text: str) -> str:
-    """Lowercase and strip Vietnamese accents, so "thit lon" matches "Thịt lợn"."""
-    text = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
-    return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
-
-
-def extract(food: dict) -> dict:
-    by_number = {
-        n["nutrient"].get("number"): n.get("amount")
-        for n in food.get("foodNutrients", [])
-        if n.get("amount") is not None
-    }
-    calories = next((by_number[k] for k in ENERGY_NUMBERS if k in by_number), None)
-    portions = []
-    for p in food.get("foodPortions", []):
-        if not p.get("gramWeight"):  # FNDDS "Quantity not specified" rows have 0 g
-            continue
-        if p.get("portionDescription"):  # FNDDS: "1 cup", "1 bowl"; its modifier is a code
-            portions.append({"portion": p["portionDescription"], "grams": p["gramWeight"]})
-            continue
-        unit = p.get("measureUnit", {}).get("name", "")
-        unit = "" if unit == "undetermined" else unit
-        label = " ".join(str(x) for x in (p.get("amount") or p.get("value", ""), unit, p.get("modifier", "")) if x)
-        portions.append({"portion": label.strip(), "grams": p.get("gramWeight")})
-    return {
-        "fdc_id": str(food["fdcId"]),
-        "source": SOURCE_BY_DATATYPE.get(food.get("dataType"), food.get("dataType")),
-        "name": food["description"],
-        "per_100g": {
-            "calories": calories,
-            **{name: by_number.get(num) for name, num in MACRO_NUMBERS.items()},
-        },
-        "portions": portions,
-    }
 
 
 def load_index() -> list[dict]:
