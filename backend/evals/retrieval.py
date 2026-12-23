@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_engine
 from app.foods.bm25 import BM25
 from app.foods.etl import DATA_DIR, read_all
+from app.foods.rerank import llm_pick, rerank
 from app.foods.rewrite import rewrite
 from app.foods.search import rrf, vector_search
 from app.foods.sources import doc_text
@@ -33,6 +34,43 @@ Key = tuple[str, str]  # (source, source_id)
 def load_queries(path: Path = QUERIES, split: str | None = None) -> list[dict]:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     return [r for r in rows if split is None or r["split"] == split]
+
+
+NUTRIENTS = ("calories", "protein", "carb", "fat")
+
+
+def nutrition_match(
+    gold: dict, got: dict, rel: float = 0.15, floor_g: float = 2.0
+) -> bool:
+    """True when `got` (per 100 g) would give the same nutrition as `gold`: kcal within
+    15%, and each macro within 15% or within 2 g (so 0 g vs 0.5 g still matches).
+    A missing value never matches."""
+    for n in NUTRIENTS:
+        g, x = gold.get(n), got.get(n)
+        if g is None or x is None:
+            return False
+        diff = abs(x - g)
+        if diff <= rel * abs(g):
+            continue
+        if n != "calories" and diff <= floor_g:
+            continue
+        return False
+    return True
+
+
+def nutrition_at_k(
+    queries: list[dict],
+    search: Callable[[str], list[Key]],
+    k: int,
+    per_100g: dict[Key, dict],
+) -> float:
+    """Share of queries where some top-k food matches the gold food's nutrition."""
+    hits = 0
+    for q in queries:
+        gold = per_100g[(q["gold"]["source"], q["gold"]["source_id"])]
+        if any(nutrition_match(gold, per_100g[key]) for key in search(q["query"])[:k]):
+            hits += 1
+    return hits / len(queries)
 
 
 def recall_at_k(
@@ -62,11 +100,21 @@ def main() -> None:
         action="store_true",
         help="hybrid: also search an LLM-rewritten English name, fuse all lists",
     )
+    ap.add_argument(
+        "--rerank",
+        choices=["none", "query", "rewrite", "llm"],
+        default="none",
+        help="hybrid: rerank the top `pool` fused candidates with the cross-encoder, "
+        "reading the original query or the rewrite",
+    )
     args = ap.parse_args()
 
     foods = read_all()
     keys: list[Key] = [(f["source"], str(f["fdc_id"])) for f in foods]
     names = {key: f["name"] for key, f in zip(keys, foods)}
+    texts = {key: doc_text(f) for key, f in zip(keys, foods)}
+    per_100g = {key: f["per_100g"] for key, f in zip(keys, foods)}
+    rewritten = cache(rewrite)  # one LLM call per query, reused by search and rerank
     bm = BM25([doc_text(f) for f in foods], k1=args.k1, b=args.b)
     session = Session(get_engine())  # vector/hybrid: DB embeddings + Ollama
 
@@ -82,9 +130,16 @@ def main() -> None:
         if args.retriever == "vector":
             return vector_top(query, args.k)
         # hybrid: each retriever proposes `pool` candidates, RRF picks the final k
-        variants = [query, rewrite(query)] if args.rewrite else [query]
+        variants = [query, rewritten(query)] if args.rewrite else [query]
         lists = [top(v, args.pool) for v in variants for top in (bm25_top, vector_top)]
-        return [key for key, _ in rrf(lists)][: args.k]
+        fused = [key for key, _ in rrf(lists)]
+        if args.rerank == "none":
+            return fused[: args.k]
+        pool = [(key, texts[key]) for key in fused[: args.pool]]
+        if args.rerank == "llm":  # LLM picks the best; the rest keep fused order
+            return llm_pick(query, pool)[: args.k]
+        reader = query if args.rerank == "query" else rewritten(query)
+        return [key for key, _ in rerank(reader, pool, k=args.k)]
 
     @cache  # each query is searched once even though the report asks several times
     def search(query: str) -> list[Key]:
@@ -104,12 +159,17 @@ def main() -> None:
         "bm25": f"k1={args.k1} b={args.b}",
         "vector": "bge-m3",
         "hybrid": f"bm25 + bge-m3, rrf k=60, pool={args.pool}"
-        + (", rewrite=llama3.1" if args.rewrite else ""),
+        + (", rewrite=llama3.1" if args.rewrite else "")
+        + (f", rerank={args.rerank}" if args.rerank != "none" else ""),
     }[args.retriever]
     print(
         f"{args.retriever} · corpus {len(foods)} foods · queries {len(queries)} · {params}"
     )
     print(f"recall@{args.k}: {overall:.1%}")
+    # recall@1 from the same ranked lists: the food the pipeline would actually use
+    print(f"recall@1: {recall_at_k(queries, search, 1)[0]:.1%}")
+    # nutrition@1: the top food gives the gold food's kcal and macros (15% / 2 g)
+    print(f"nutrition@1: {nutrition_at_k(queries, search, 1, per_100g):.1%}")
     by_lang = defaultdict(list)
     for q in queries:
         by_lang[q["lang"]].append(q)
