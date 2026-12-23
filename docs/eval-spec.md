@@ -55,7 +55,12 @@ One JSON object per meal. The schema in code is `NutritionEstimate` (`backend/ap
       "name": "chicken breast, boiled, skinless",
       "name_vi": "ức gà luộc, không da",
       "weight": 250,
-      "nutrients": { "calories": 413, "protein": 77.5, "carb": 0.0, "fat": 8.9 },
+      "nutrients": {
+        "calories": 413,
+        "protein": 77.5,
+        "carb": 0.0,
+        "fat": 8.9
+      },
       "confidence": 0.9
     }
   ],
@@ -63,13 +68,13 @@ One JSON object per meal. The schema in code is `NutritionEstimate` (`backend/ap
 }
 ```
 
-| Field                 | Meaning                                                                                                                                                  |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `is_food`             | `false` for non-food input. Then `items` is empty and `total` is all zeros. Distinguishes "not food" from genuinely ~0 kcal foods (water, black coffee). |
+| Field                 | Meaning                                                                                                                                                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `is_food`             | `false` for non-food input. Then `items` is empty and `total` is all zeros. Distinguishes "not food" from genuinely ~0 kcal foods (water, black coffee).                                                                      |
 | `needs_clarification` | `true` when the user should confirm the input. A flag, never a refusal: `items` and `total` still hold the best estimate, and `clarification_question` holds the question. A food answer with no `total` scores as a failure. |
-| `confidence`          | Meal-level score in [0, 1]. Per-item `confidence` is optional in v0.1.                                                                                   |
-| `items[].weight`      | Estimated portion in grams. **Required**: it separates _wrong food_ errors from _wrong portion_ errors, and the RAG pipeline (W3–W4) depends on it.     |
-| `total`               | Sum of items. Must equal the item sum within rounding (validated by the harness).                                                                        |
+| `confidence`          | Meal-level score in [0, 1]. Per-item `confidence` is optional in v0.1.                                                                                                                                                        |
+| `items[].weight`      | Estimated portion in grams. **Required**: it separates _wrong food_ errors from _wrong portion_ errors, and the RAG pipeline (W3–W4) depends on it.                                                                           |
+| `total`               | Sum of items. Must equal the item sum within rounding (validated by the harness).                                                                                                                                             |
 
 ## 4. Dataset
 
@@ -220,23 +225,23 @@ Opus 5.5 has no temperature control, so the same config does not return the same
 
 Measured once (2026-12-21): text run `5d8e20db` (prompt v2, dev, data `60b92e89`) re-run from its config at its commit in a clean worktree. Same run id; 30 of 54 samples returned the identical kcal total; largest change t072 650 → 325 kcal.
 
-| Slice | n | MdAPE original [95% CI] | MdAPE re-run | Pass original → re-run |
-| ----- | -- | ----------------------- | ------------ | ---------------------- |
-| all   | 47 | 10.1% [8.3, 14.4]       | 10.3%        | 72.3% → 63.8%          |
-| A     | 17 | 9.2% [4.7, 12.8]        | 9.2%         | 76.5% → 70.6%          |
-| B     | 12 | 8.3% [1.7, 22.4]        | 8.3%         | 75.0% → 75.0%          |
-| C     | 15 | 14.4% [10.3, 20.3]      | 17.1%        | 66.7% → 53.3%          |
-| D     | 3  | 9.9% [0.4, 67.4]        | 27.9%        | 66.7% → 33.3%          |
+| Slice | n   | MdAPE original [95% CI] | MdAPE re-run | Pass original → re-run |
+| ----- | --- | ----------------------- | ------------ | ---------------------- |
+| all   | 47  | 10.1% [8.3, 14.4]       | 10.3%        | 72.3% → 63.8%          |
+| A     | 17  | 9.2% [4.7, 12.8]        | 9.2%         | 76.5% → 70.6%          |
+| B     | 12  | 8.3% [1.7, 22.4]        | 8.3%         | 75.0% → 75.0%          |
+| C     | 15  | 14.4% [10.3, 20.3]      | 17.1%        | 66.7% → 53.3%          |
+| D     | 3   | 9.9% [0.4, 67.4]        | 27.9%        | 66.7% → 33.3%          |
 
 Every re-run MdAPE is inside the original CI, so the run reproduces. Pass rate moved by 4 of 47 samples overall: on the text dev split, a pass-rate change under ~10 points between two single runs is noise.
 
 Image run `c592dd61` (prompt v1, dev, data `e4feca80`) re-run the same way at its commit, 2026-12-21. Same run id; 4 of 36 samples returned the identical kcal total; largest change i021 890 → 980 kcal.
 
-| Slice        | n  | MdAPE original [95% CI] | MdAPE re-run | Pass original → re-run |
-| ------------ | -- | ----------------------- | ------------ | ---------------------- |
-| all          | 36 | 27.2% [21.8, 36.4]      | 26.7%        | 36.1% → 33.3%          |
-| image_single | 22 | 24.4% [17.2, 37.2]      | 24.0%        | 36.4% → 31.8%          |
-| image_multi  | 14 | 31.4% [21.8, 36.7]      | 29.7%        | 35.7% → 35.7%          |
+| Slice        | n   | MdAPE original [95% CI] | MdAPE re-run | Pass original → re-run |
+| ------------ | --- | ----------------------- | ------------ | ---------------------- |
+| all          | 36  | 27.2% [21.8, 36.4]      | 26.7%        | 36.1% → 33.3%          |
+| image_single | 22  | 24.4% [17.2, 37.2]      | 24.0%        | 36.4% → 31.8%          |
+| image_multi  | 14  | 31.4% [21.8, 36.7]      | 29.7%        | 35.7% → 35.7%          |
 
 Every re-run MdAPE is inside the original CI, so the image run reproduces too.
 
@@ -269,16 +274,16 @@ How ambiguous portions are labelled in the golden set, so that scoring is determ
 
 ## 11. Changelog
 
-| Version | Date       | Change                                                                                                                                                                                                                                                                    |
-| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v0.1    | 2026-11-23 | Initial draft                                                                                                                                                                                                                                                             |
-| v0.1    | 2026-11-26 | §4: ground truth also covers Nutrition5k image labels (dataset totals, per g × 100) and self-photographed meals. §7.1: split stratified per modality: text by group × language, image by kcal bin, because image samples have no group or language. No threshold changed. |
-| v0.1    | 2026-11-26 | §4: image set is 30 Nutrition5k + 20 IFPRI atlas Vietnamese meals (was ~30 + ~10 self-photographed). §7.1: atlas split per meal. No threshold changed.                                                                                                                    |
-| v0.1    | 2026-11-26 | §4: IFPRI atlas labels: database entries chosen by Claude, values computed in code from atlas weights; reported separately. No threshold changed.                                                                                                                         |
-| v0.1    | 2026-12-02 | §3.2: field names follow the code schema `NutritionEstimate`: `grams` → `weight`, per-item values nested under `nutrients`, `kcal/protein_g/carbs_g/fat_g` → `calories/protein/carb/fat` (same names as the gold labels). Units unchanged. No threshold changed. |
-| v0.1    | 2026-12-08 | §6: image slices map to the image source: Nutrition5k (one plate) → "Image, single dish" (τ 20%), IFPRI atlas (tray of dishes) → "Image, multi-dish" (τ 25%). This also reports the Claude-assisted IFPRI labels apart (§4). Over-ask rate stays on text groups A, B. No threshold changed. |
+| Version | Date       | Change                                                                                                                                                                                                                                                                                                                          |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v0.1    | 2026-11-23 | Initial draft                                                                                                                                                                                                                                                                                                                   |
+| v0.1    | 2026-11-26 | §4: ground truth also covers Nutrition5k image labels (dataset totals, per g × 100) and self-photographed meals. §7.1: split stratified per modality: text by group × language, image by kcal bin, because image samples have no group or language. No threshold changed.                                                       |
+| v0.1    | 2026-11-26 | §4: image set is 30 Nutrition5k + 20 IFPRI atlas Vietnamese meals (was ~30 + ~10 self-photographed). §7.1: atlas split per meal. No threshold changed.                                                                                                                                                                          |
+| v0.1    | 2026-11-26 | §4: IFPRI atlas labels: database entries chosen by Claude, values computed in code from atlas weights; reported separately. No threshold changed.                                                                                                                                                                               |
+| v0.1    | 2026-12-02 | §3.2: field names follow the code schema `NutritionEstimate`: `grams` → `weight`, per-item values nested under `nutrients`, `kcal/protein_g/carbs_g/fat_g` → `calories/protein/carb/fat` (same names as the gold labels). Units unchanged. No threshold changed.                                                                |
+| v0.1    | 2026-12-08 | §6: image slices map to the image source: Nutrition5k (one plate) → "Image, single dish" (τ 20%), IFPRI atlas (tray of dishes) → "Image, multi-dish" (τ 25%). This also reports the Claude-assisted IFPRI labels apart (§4). Over-ask rate stays on text groups A, B. No threshold changed.                                     |
 | v0.1    | 2026-12-19 | §3, §8: `needs_clarification` is a flag next to a best estimate, never instead of one. Reason: the v1 text baseline returned `total: null` on 3 clarifications, which scored as failures and made MAPE infinite although 2 of them asked as the gold expects. Text prompt v2 asks for the estimate first. No threshold changed. |
-| v0.1    | 2026-12-19 | §4: image sample i026 (Nutrition5k dish_1566501575) removed: the photo is a tuna salad but the dataset labels it brownies 54 g. Excluded in `select_nutrition5k.py`; its slot goes to dish_1565811000 (i051, photo checked against its label). Dataset tag data-v0.1.3. No threshold changed. |
-| v0.1    | 2026-12-19 | §8: one bowl of noodle soup or porridge = 500 g with the size modifiers (lớn 650 g). Seven text samples rescaled proportionally (t025, t042, t043, t044, t052, t058, t070); labels recomputed in code. Dataset tag data-v0.1.4. No threshold changed. |
-| v0.1    | 2026-12-19 | §4: t006 "180g đậu hũ non" relabelled from pressed tofu (VN 3025, 95 kcal/100 g) to USDA silken tofu soft (174292, 55), since the VN table has no silken tofu. Dataset tag data-v0.1.5. No threshold changed. |
-| v0.1    | 2026-12-21 | §7.5 added: what "reproduced" means (same run id, every slice's MdAPE inside the original 95% CI) and the measured run-to-run noise of text run `5d8e20db`. No threshold changed. |
+| v0.1    | 2026-12-19 | §4: image sample i026 (Nutrition5k dish_1566501575) removed: the photo is a tuna salad but the dataset labels it brownies 54 g. Excluded in `select_nutrition5k.py`; its slot goes to dish_1565811000 (i051, photo checked against its label). Dataset tag data-v0.1.3. No threshold changed.                                   |
+| v0.1    | 2026-12-19 | §8: one bowl of noodle soup or porridge = 500 g with the size modifiers (lớn 650 g). Seven text samples rescaled proportionally (t025, t042, t043, t044, t052, t058, t070); labels recomputed in code. Dataset tag data-v0.1.4. No threshold changed.                                                                           |
+| v0.1    | 2026-12-19 | §4: t006 "180g đậu hũ non" relabelled from pressed tofu (VN 3025, 95 kcal/100 g) to USDA silken tofu soft (174292, 55), since the VN table has no silken tofu. Dataset tag data-v0.1.5. No threshold changed.                                                                                                                   |
+| v0.1    | 2026-12-21 | §7.5 added: what "reproduced" means (same run id, every slice's MdAPE inside the original 95% CI) and the measured run-to-run noise of text run `5d8e20db`. No threshold changed.                                                                                                                                               |
