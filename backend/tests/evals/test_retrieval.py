@@ -18,6 +18,14 @@ def test_recall_at_k_counts_gold_within_k_only():
     assert r2 == 1.0 and misses2 == []
 
 
+def test_also_ok_counts_as_a_hit():
+    query = q("a", "sugar", "s", "1") | {
+        "also_ok": [{"source": "vn", "source_id": "7"}]
+    }
+    r, misses = recall_at_k([query], lambda _: [("vn", "7")], k=5)
+    assert r == 1.0 and misses == []
+
+
 def test_doc_text_adds_english_name_when_present():
     assert doc_text({"name": "Trứng gà", "name_en": "Hen egg"}) == "Trứng gà Hen egg"
     assert doc_text({"name": "Honey", "name_en": None}) == "Honey"

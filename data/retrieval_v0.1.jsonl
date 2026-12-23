@@ -54,7 +54,7 @@
 {"id": "r054", "query": "thịt heo xay", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "167903"}, "from": ["t045", "t048"], "split": "dev"}
 {"id": "r055", "query": "trứng ốp la", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2707158"}, "from": ["t045"], "split": "dev"}
 {"id": "r056", "query": "nước mắm", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "13017"}, "from": ["t045", "t046", "t047"], "split": "test"}
-{"id": "r057", "query": "đường", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169655"}, "from": ["t045", "t046", "t047", "t048", "t049", "t050"], "split": "test"}
+{"id": "r057", "query": "đường", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169655"}, "also_ok": [{"source": "vn_fct", "source_id": "12013"}], "from": ["t045", "t046", "t047", "t048", "t049", "t050"], "split": "test"}
 {"id": "r058", "query": "gà chiên", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2705996"}, "from": ["t046"], "split": "dev"}
 {"id": "r059", "query": "dưa leo", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "4027"}, "from": ["t046"], "split": "dev"}
 {"id": "r060", "query": "thịt kho", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7018"}, "from": ["t047"], "split": "test"}

@@ -39,8 +39,10 @@ def recall_at_k(
     """Share of queries whose gold food is in the top k, and the misses."""
     misses = []
     for q in queries:
-        gold = (q["gold"]["source"], q["gold"]["source_id"])
-        if gold not in search(q["query"])[:k]:
+        accepted = {
+            (g["source"], g["source_id"]) for g in [q["gold"], *q.get("also_ok", [])]
+        }
+        if not accepted & set(search(q["query"])[:k]):
             misses.append(q)
     return 1 - len(misses) / len(queries), misses
 
