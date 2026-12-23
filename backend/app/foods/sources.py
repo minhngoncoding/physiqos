@@ -63,11 +63,19 @@ def parse_vn_pdf(path: Path, strict: bool = False) -> list[dict]:
     """
     if shutil.which("pdftotext") is None:
         if strict:
-            raise RuntimeError("pdftotext not installed (poppler): cannot read the Vietnamese table")
-        print("warning: pdftotext not installed (poppler), skipping the Vietnamese table", file=sys.stderr)
+            raise RuntimeError(
+                "pdftotext not installed (poppler): cannot read the Vietnamese table"
+            )
+        print(
+            "warning: pdftotext not installed (poppler), skipping the Vietnamese table",
+            file=sys.stderr,
+        )
         return []
     text = subprocess.run(
-        ["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True
+        ["pdftotext", "-layout", str(path), "-"],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
     foods = []
     # One food per page; each page starts with "Tên thực phẩm (Vietnamese):" (TCVN3-encoded).
@@ -117,12 +125,24 @@ def extract(food: dict) -> dict:
     for p in food.get("foodPortions", []):
         if not p.get("gramWeight"):  # FNDDS "Quantity not specified" rows have 0 g
             continue
-        if p.get("portionDescription"):  # FNDDS: "1 cup", "1 bowl"; its modifier is a code
-            portions.append({"portion": p["portionDescription"], "grams": p["gramWeight"]})
+        if p.get(
+            "portionDescription"
+        ):  # FNDDS: "1 cup", "1 bowl"; its modifier is a code
+            portions.append(
+                {"portion": p["portionDescription"], "grams": p["gramWeight"]}
+            )
             continue
         unit = p.get("measureUnit", {}).get("name", "")
         unit = "" if unit == "undetermined" else unit
-        label = " ".join(str(x) for x in (p.get("amount") or p.get("value", ""), unit, p.get("modifier", "")) if x)
+        label = " ".join(
+            str(x)
+            for x in (
+                p.get("amount") or p.get("value", ""),
+                unit,
+                p.get("modifier", ""),
+            )
+            if x
+        )
         portions.append({"portion": label.strip(), "grams": p.get("gramWeight")})
     return {
         "fdc_id": str(food["fdcId"]),

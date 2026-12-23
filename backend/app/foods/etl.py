@@ -33,7 +33,9 @@ def read_all(data_dir: Path = DATA_DIR) -> list[dict]:
         data = json.loads(path.read_text(encoding="utf-8"))
         for records in data.values():  # top-level key differs per download
             foods.extend(extract(food) for food in records)
-    foods.extend(parse_vn_pdf(data_dir / "raw" / "vn_fct" / "VTN_FCT_2007.pdf", strict=True))
+    foods.extend(
+        parse_vn_pdf(data_dir / "raw" / "vn_fct" / "VTN_FCT_2007.pdf", strict=True)
+    )
     return foods
 
 
@@ -61,14 +63,24 @@ def upsert(engine: Engine, rows: Iterable[dict]) -> int:
     with engine.begin() as conn:  # one transaction: all rows or none
         for i in range(0, len(unique), BATCH):
             stmt = insert(Food).values(unique[i : i + BATCH])
-            updated = {c: stmt.excluded[c] for c in unique[0] if c not in ("source", "source_id")}
-            conn.execute(stmt.on_conflict_do_update(constraint="uq_foods_source_id", set_=updated))
+            updated = {
+                c: stmt.excluded[c]
+                for c in unique[0]
+                if c not in ("source", "source_id")
+            }
+            conn.execute(
+                stmt.on_conflict_do_update(
+                    constraint="uq_foods_source_id", set_=updated
+                )
+            )
     return len(unique)
 
 
 def counts(engine: Engine) -> dict[str, int]:
     with engine.connect() as conn:
-        return dict(conn.execute(select(Food.source, func.count()).group_by(Food.source)).all())
+        return dict(
+            conn.execute(select(Food.source, func.count()).group_by(Food.source)).all()
+        )
 
 
 def main() -> None:
@@ -76,7 +88,9 @@ def main() -> None:
     per_source = Counter(r["source"] for r in rows)
     missing = EXPECTED_SOURCES - set(per_source)
     if missing:
-        sys.exit(f"no rows parsed for {sorted(missing)}: refusing to load a partial table")
+        sys.exit(
+            f"no rows parsed for {sorted(missing)}: refusing to load a partial table"
+        )
 
     engine = get_engine()
     before = counts(engine)
