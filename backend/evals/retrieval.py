@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_engine
 from app.foods.bm25 import BM25
 from app.foods.etl import DATA_DIR, read_all
+from app.foods.rewrite import rewrite
 from app.foods.search import rrf, vector_search
 from app.foods.sources import doc_text
 
@@ -56,6 +57,11 @@ def main() -> None:
     ap.add_argument("--b", type=float, default=0.75)
     ap.add_argument("--retriever", choices=["bm25", "vector", "hybrid"], default="bm25")
     ap.add_argument("--pool", type=int, default=20, help="hybrid: candidates per list")
+    ap.add_argument(
+        "--rewrite",
+        action="store_true",
+        help="hybrid: also search an LLM-rewritten English name, fuse all lists",
+    )
     args = ap.parse_args()
 
     foods = read_all()
@@ -76,7 +82,8 @@ def main() -> None:
         if args.retriever == "vector":
             return vector_top(query, args.k)
         # hybrid: each retriever proposes `pool` candidates, RRF picks the final k
-        lists = [bm25_top(query, args.pool), vector_top(query, args.pool)]
+        variants = [query, rewrite(query)] if args.rewrite else [query]
+        lists = [top(v, args.pool) for v in variants for top in (bm25_top, vector_top)]
         return [key for key, _ in rrf(lists)][: args.k]
 
     @cache  # each query is searched once even though the report asks several times
@@ -96,7 +103,8 @@ def main() -> None:
     params = {
         "bm25": f"k1={args.k1} b={args.b}",
         "vector": "bge-m3",
-        "hybrid": f"bm25 + bge-m3, rrf k=60, pool={args.pool}",
+        "hybrid": f"bm25 + bge-m3, rrf k=60, pool={args.pool}"
+        + (", rewrite=llama3.1" if args.rewrite else ""),
     }[args.retriever]
     print(
         f"{args.retriever} · corpus {len(foods)} foods · queries {len(queries)} · {params}"

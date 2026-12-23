@@ -10,6 +10,7 @@ Demo (database up, Ollama running):
 import sys
 from collections import defaultdict
 
+import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,8 +21,15 @@ Key = tuple[str, str]  # (source, source_id)
 
 
 def vector_search(session: Session, query: str, k: int = 5) -> list[tuple[Key, float]]:
-    """Top-k foods by cosine distance to the query (0 = same direction), closest first."""
-    q = embed([query])[0]
+    """Top-k foods by cosine distance to the query (0 = same direction), closest first.
+    Returns [] when bge-m3 yields NaN for this query (see embed_foods.embed_one), so
+    hybrid search falls back to BM25 instead of crashing; other errors still raise."""
+    try:
+        q = embed([query])[0]
+    except httpx.HTTPStatusError as e:
+        if "NaN" in e.response.text:
+            return []
+        raise
     distance = Food.embedding.cosine_distance(q)  # SQL: embedding <=> :q
     stmt = (
         select(Food.source, Food.source_id, distance)
