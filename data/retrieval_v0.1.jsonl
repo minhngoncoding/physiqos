@@ -1,0 +1,100 @@
+{"id": "r001", "query": "thịt ba chỉ", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7018"}, "from": ["t001"], "split": "test"}
+{"id": "r002", "query": "trứng gà", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "9001"}, "from": ["t002", "t047", "t051"], "split": "test"}
+{"id": "r003", "query": "gạo tẻ sống", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "1004"}, "from": ["t003"], "split": "dev"}
+{"id": "r004", "query": "đùi gà có da", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7013"}, "from": ["t004"], "split": "dev"}
+{"id": "r005", "query": "đùi gà nướng bỏ da", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "172380"}, "from": ["t005"], "split": "dev"}
+{"id": "r006", "query": "đậu hũ non", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "174292"}, "from": ["t006"], "split": "dev"}
+{"id": "r007", "query": "bắp cải", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "4010"}, "from": ["t007", "t047"], "split": "test"}
+{"id": "r008", "query": "dầu ăn", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "6011"}, "from": ["t007", "t046", "t047", "t048", "t050", "t051", "t056"], "split": "test"}
+{"id": "r009", "query": "ức gà luộc", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "171477"}, "from": ["t008"], "split": "test"}
+{"id": "r010", "query": "khoai lang luộc", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "2008"}, "from": ["t009"], "split": "dev"}
+{"id": "r011", "query": "thịt bò sống", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7006"}, "from": ["t010"], "split": "dev"}
+{"id": "r012", "query": "bún", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "168914"}, "from": ["t011", "t043", "t044", "t070"], "split": "test"}
+{"id": "r013", "query": "đậu bắp luộc", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169261"}, "from": ["t012"], "split": "dev"}
+{"id": "r014", "query": "cơm trắng", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169757"}, "from": ["t013", "t024", "t045", "t046", "t047", "t050", "t051", "t056", "t072"], "split": "test"}
+{"id": "r015", "query": "banana", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2709224"}, "from": ["t014", "t037", "t059"], "split": "dev"}
+{"id": "r016", "query": "beefsteak", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2705824"}, "from": ["t015"], "split": "dev"}
+{"id": "r017", "query": "cooked sticky rice", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "169711"}, "from": ["t016"], "split": "dev"}
+{"id": "r018", "query": "chả lụa", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7069"}, "from": ["t017"], "split": "dev"}
+{"id": "r019", "query": "salmon belly", "lang": "en", "gold": {"source": "usda_foundation", "source_id": "2684441"}, "from": ["t018"], "split": "test"}
+{"id": "r020", "query": "plain greek yogurt", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2705421"}, "from": ["t019"], "split": "dev"}
+{"id": "r021", "query": "sweetened condensed milk", "lang": "en", "gold": {"source": "vn_fct", "source_id": "10008"}, "from": ["t020", "t034"], "split": "dev"}
+{"id": "r022", "query": "brewed coffee", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710375"}, "from": ["t020", "t034"], "split": "dev"}
+{"id": "r023", "query": "hạnh nhân rang", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "170158"}, "from": ["t021"], "split": "test"}
+{"id": "r024", "query": "boiled shrimp", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2706363"}, "from": ["t022"], "split": "dev"}
+{"id": "r025", "query": "cheddar cheese", "lang": "en", "gold": {"source": "usda_foundation", "source_id": "328637"}, "from": ["t023"], "split": "test"}
+{"id": "r026", "query": "cháo", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2708418"}, "from": ["t025"], "split": "dev"}
+{"id": "r027", "query": "rau muống", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "4083"}, "from": ["t026"], "split": "dev"}
+{"id": "r028", "query": "trứng luộc", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "9001"}, "from": ["t027"], "split": "dev"}
+{"id": "r029", "query": "chuối", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2709224"}, "from": ["t028"], "split": "test"}
+{"id": "r030", "query": "bánh bao nhân thịt", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2708724"}, "from": ["t029"], "split": "test"}
+{"id": "r031", "query": "bánh mì trắng", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2707598"}, "from": ["t030"], "split": "dev"}
+{"id": "r032", "query": "pizza", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2708614"}, "from": ["t031"], "split": "dev"}
+{"id": "r033", "query": "sữa tươi Vinamilk", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "10001"}, "from": ["t032"], "split": "dev"}
+{"id": "r034", "query": "pepsi", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710541"}, "from": ["t033"], "split": "dev"}
+{"id": "r035", "query": "peanut butter", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2707537"}, "from": ["t035"], "split": "test"}
+{"id": "r036", "query": "olive oil", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710186"}, "from": ["t036"], "split": "dev"}
+{"id": "r037", "query": "trà đá", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2710523"}, "from": ["t038"], "split": "dev"}
+{"id": "r038", "query": "black coffee", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710375"}, "from": ["t039"], "split": "test"}
+{"id": "r039", "query": "bacon", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2705889"}, "from": ["t040"], "split": "dev"}
+{"id": "r040", "query": "burger", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2706920"}, "from": ["t041"], "split": "test"}
+{"id": "r041", "query": "french fries", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2709461"}, "from": ["t041"], "split": "test"}
+{"id": "r042", "query": "bánh phở", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "1013"}, "from": ["t042", "t052", "t058"], "split": "dev"}
+{"id": "r043", "query": "thịt bò", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7004"}, "from": ["t042", "t043", "t052", "t070"], "split": "test"}
+{"id": "r044", "query": "mỡ bò", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "171400"}, "from": ["t042", "t043", "t052", "t070"], "split": "test"}
+{"id": "r045", "query": "nước dùng bò", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "171538"}, "from": ["t042", "t043", "t052", "t070"], "split": "test"}
+{"id": "r046", "query": "cua đồng", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "8034"}, "from": ["t044"], "split": "test"}
+{"id": "r047", "query": "đậu hũ chiên", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "172451"}, "from": ["t044", "t050"], "split": "test"}
+{"id": "r048", "query": "cà chua", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "4005"}, "from": ["t044", "t048", "t050"], "split": "test"}
+{"id": "r049", "query": "mỡ heo", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "6004"}, "from": ["t044", "t045", "t049"], "split": "test"}
+{"id": "r050", "query": "nước dùng gà", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "174536"}, "from": ["t044", "t058"], "split": "test"}
+{"id": "r051", "query": "thịt heo nạc", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7017"}, "from": ["t044", "t050"], "split": "test"}
+{"id": "r052", "query": "tôm luộc", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2706363"}, "from": ["t044", "t051"], "split": "test"}
+{"id": "r053", "query": "sườn heo nướng", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "168380"}, "from": ["t045"], "split": "dev"}
+{"id": "r054", "query": "thịt heo xay", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "167903"}, "from": ["t045", "t048"], "split": "dev"}
+{"id": "r055", "query": "trứng ốp la", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2707158"}, "from": ["t045"], "split": "dev"}
+{"id": "r056", "query": "nước mắm", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "13017"}, "from": ["t045", "t046", "t047"], "split": "test"}
+{"id": "r057", "query": "đường", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169655"}, "from": ["t045", "t046", "t047", "t048", "t049", "t050"], "split": "test"}
+{"id": "r058", "query": "gà chiên", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2705996"}, "from": ["t046"], "split": "dev"}
+{"id": "r059", "query": "dưa leo", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "4027"}, "from": ["t046"], "split": "dev"}
+{"id": "r060", "query": "thịt kho", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7018"}, "from": ["t047"], "split": "test"}
+{"id": "r061", "query": "bánh mì", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2707610"}, "from": ["t048"], "split": "dev"}
+{"id": "r062", "query": "pate", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "172930"}, "from": ["t048"], "split": "dev"}
+{"id": "r063", "query": "mayonnaise", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2710204"}, "from": ["t048"], "split": "dev"}
+{"id": "r064", "query": "xôi", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169711"}, "from": ["t049"], "split": "dev"}
+{"id": "r065", "query": "bắp nếp luộc", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "1023"}, "from": ["t049"], "split": "dev"}
+{"id": "r066", "query": "đậu xanh nấu chín", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "174257"}, "from": ["t049"], "split": "dev"}
+{"id": "r067", "query": "sườn heo", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7053"}, "from": ["t050", "t056"], "split": "dev"}
+{"id": "r068", "query": "tương cà", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "168556"}, "from": ["t050"], "split": "dev"}
+{"id": "r069", "query": "củ cải", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "2002"}, "from": ["t050"], "split": "dev"}
+{"id": "r070", "query": "lạp xưởng", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7071"}, "from": ["t051"], "split": "dev"}
+{"id": "r071", "query": "đậu hà lan cà rốt", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2709687"}, "from": ["t051"], "split": "dev"}
+{"id": "r072", "query": "trà sữa", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2710508"}, "from": ["t052"], "split": "dev"}
+{"id": "r073", "query": "bia", "lang": "vi", "gold": {"source": "usda_fndds", "source_id": "2710616"}, "from": ["t053"], "split": "test"}
+{"id": "r074", "query": "đậu phộng rang", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "11004"}, "from": ["t053"], "split": "test"}
+{"id": "r075", "query": "mực", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "8040"}, "from": ["t053"], "split": "test"}
+{"id": "r076", "query": "large burger", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2706930"}, "from": ["t054"], "split": "dev"}
+{"id": "r077", "query": "KFC fried chicken thigh", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "170346"}, "from": ["t054"], "split": "dev"}
+{"id": "r078", "query": "KFC fried chicken drumstick", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "170745"}, "from": ["t054"], "split": "dev"}
+{"id": "r079", "query": "chicken salad", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2706810"}, "from": ["t055"], "split": "dev"}
+{"id": "r080", "query": "salad dressing", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710195"}, "from": ["t055"], "split": "dev"}
+{"id": "r081", "query": "shrimp pasta", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2708849"}, "from": ["t055"], "split": "dev"}
+{"id": "r082", "query": "scrambled eggs", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "172187"}, "from": ["t057"], "split": "test"}
+{"id": "r083", "query": "whole wheat toast", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2707710"}, "from": ["t057"], "split": "test"}
+{"id": "r084", "query": "butter", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710154"}, "from": ["t057"], "split": "test"}
+{"id": "r085", "query": "orange juice", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2709186"}, "from": ["t057"], "split": "test"}
+{"id": "r086", "query": "chicken meat", "lang": "en", "gold": {"source": "vn_fct", "source_id": "7013"}, "from": ["t058"], "split": "dev"}
+{"id": "r087", "query": "chicken fat", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "173564"}, "from": ["t058"], "split": "dev"}
+{"id": "r088", "query": "iced tea", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710523"}, "from": ["t058"], "split": "dev"}
+{"id": "r089", "query": "oatmeal", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2708380"}, "from": ["t059"], "split": "dev"}
+{"id": "r090", "query": "honey", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "169640"}, "from": ["t059"], "split": "dev"}
+{"id": "r091", "query": "Subway turkey sub", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "170711"}, "from": ["t060"], "split": "dev"}
+{"id": "r092", "query": "diet coke", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710542"}, "from": ["t060"], "split": "dev"}
+{"id": "r093", "query": "pepperoni pizza", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2708638"}, "from": ["t061"], "split": "dev"}
+{"id": "r094", "query": "com trang", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "169757"}, "from": ["t062"], "split": "test"}
+{"id": "r095", "query": "tht gò", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "7004"}, "from": ["t063"], "split": "dev"}
+{"id": "r096", "query": "ức chicken đã cook", "lang": "vi", "gold": {"source": "usda_sr_legacy", "source_id": "171477"}, "from": ["t064"], "split": "test"}
+{"id": "r097", "query": "TH True Milk", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "10001"}, "from": ["t065"], "split": "dev"}
+{"id": "r098", "query": "Monster energy drink", "lang": "en", "gold": {"source": "usda_fndds", "source_id": "2710747"}, "from": ["t066"], "split": "dev"}
+{"id": "r099", "query": "sữa đặc", "lang": "vi", "gold": {"source": "vn_fct", "source_id": "10008"}, "from": ["t069"], "split": "dev"}
+{"id": "r100", "query": "chiken brest grilled", "lang": "en", "gold": {"source": "usda_sr_legacy", "source_id": "171477"}, "from": ["t075"], "split": "test"}
