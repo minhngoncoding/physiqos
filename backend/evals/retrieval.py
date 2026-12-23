@@ -14,10 +14,16 @@ import argparse
 import json
 from collections import defaultdict
 from collections.abc import Callable
+from functools import cache
 from pathlib import Path
 
+from sqlalchemy.orm import Session
+
+from app.core.db import get_engine
 from app.foods.bm25 import BM25
 from app.foods.etl import DATA_DIR, read_all
+from app.foods.search import rrf, vector_search
+from app.foods.sources import doc_text
 
 QUERIES = DATA_DIR / "retrieval_v0.1.jsonl"
 Key = tuple[str, str]  # (source, source_id)
@@ -26,11 +32,6 @@ Key = tuple[str, str]  # (source, source_id)
 def load_queries(path: Path = QUERIES, split: str | None = None) -> list[dict]:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     return [r for r in rows if split is None or r["split"] == split]
-
-
-def doc_text(food: dict) -> str:
-    """What the retriever sees: the name, plus the English name the VN table carries."""
-    return " ".join(filter(None, [food["name"], food.get("name_en")]))
 
 
 def recall_at_k(
@@ -53,15 +54,34 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--k1", type=float, default=1.5)
     ap.add_argument("--b", type=float, default=0.75)
+    ap.add_argument("--retriever", choices=["bm25", "vector", "hybrid"], default="bm25")
+    ap.add_argument("--pool", type=int, default=20, help="hybrid: candidates per list")
     args = ap.parse_args()
 
     foods = read_all()
     keys: list[Key] = [(f["source"], str(f["fdc_id"])) for f in foods]
     names = {key: f["name"] for key, f in zip(keys, foods)}
     bm = BM25([doc_text(f) for f in foods], k1=args.k1, b=args.b)
+    session = Session(get_engine())  # vector/hybrid: DB embeddings + Ollama
 
+    def bm25_top(query: str, n: int) -> list[Key]:
+        return [keys[i] for i, _ in bm.search(query, k=n)]
+
+    def vector_top(query: str, n: int) -> list[Key]:
+        return [key for key, _ in vector_search(session, query, k=n)]
+
+    def run(query: str) -> list[Key]:
+        if args.retriever == "bm25":
+            return bm25_top(query, args.k)
+        if args.retriever == "vector":
+            return vector_top(query, args.k)
+        # hybrid: each retriever proposes `pool` candidates, RRF picks the final k
+        lists = [bm25_top(query, args.pool), vector_top(query, args.pool)]
+        return [key for key, _ in rrf(lists)][: args.k]
+
+    @cache  # each query is searched once even though the report asks several times
     def search(query: str) -> list[Key]:
-        return [keys[i] for i, _ in bm.search(query, k=args.k)]
+        return run(query)
 
     queries = load_queries(split=args.split)
     missing = [
@@ -73,8 +93,13 @@ def main() -> None:
         raise SystemExit(f"gold foods not in corpus: {missing}")
 
     overall, misses = recall_at_k(queries, search, args.k)
+    params = {
+        "bm25": f"k1={args.k1} b={args.b}",
+        "vector": "bge-m3",
+        "hybrid": f"bm25 + bge-m3, rrf k=60, pool={args.pool}",
+    }[args.retriever]
     print(
-        f"corpus {len(foods)} foods · queries {len(queries)} · k1={args.k1} b={args.b}"
+        f"{args.retriever} · corpus {len(foods)} foods · queries {len(queries)} · {params}"
     )
     print(f"recall@{args.k}: {overall:.1%}")
     by_lang = defaultdict(list)

@@ -110,6 +110,12 @@ def fold(text: str) -> str:
     return "".join(c for c in text if unicodedata.category(c) != "Mn").lower()
 
 
+def doc_text(food: dict) -> str:
+    """What retrieval sees for a food (BM25 and embeddings alike): the name, plus the
+    English name the VN table carries. One function, so both retrievers index the same text."""
+    return " ".join(filter(None, [food["name"], food.get("name_en")]))
+
+
 # --- USDA FoodData Central (JSON) -------------------------------------------
 
 

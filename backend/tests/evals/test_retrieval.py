@@ -1,4 +1,5 @@
-from evals.retrieval import doc_text, load_queries, recall_at_k
+from app.foods.sources import doc_text
+from evals.retrieval import load_queries, recall_at_k
 
 
 def q(id_, query, source, source_id):
